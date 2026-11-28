@@ -1039,7 +1039,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   if (gymQuery.isError) {
     return (
-      <div className="flex flex-col items-center justify-center gap-2 py-16 text-center">
+      <div className="flex flex-col items-start gap-2 py-10">
         <p className="text-sm font-medium">Could not load gym data</p>
         <p className="text-sm text-muted-foreground">
           {gymQuery.error instanceof Error

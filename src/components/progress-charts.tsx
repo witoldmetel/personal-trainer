@@ -12,8 +12,8 @@ import { scaleLinear } from '@tanstack/charts/scales/linear'
 import { scaleUtc } from '@tanstack/charts/scales/time'
 import { dateIso, formatChartDate } from '@/lib/dates'
 
-const PRIMARY = 'oklch(0.508 0.118 157.8)'
-const TREND = 'oklch(0.439 0 0)'
+const PRIMARY = 'oklch(77% 0.12 245)'
+const TREND = 'oklch(71% 0.01 250)'
 const CHART_SIZE = { width: 720, height: 240 }
 
 type TimeRow = {

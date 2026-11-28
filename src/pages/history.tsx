@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { toast } from 'sonner'
-import { ArrowLeft, ChevronRight, Trash2 } from 'lucide-react'
+import { ArrowLeft, Trash2 } from 'lucide-react'
 import { FilterChip } from '@/components/filter-chip'
 import { MotionRow } from '@/components/motion-ui'
 import { PageHeader } from '@/components/page-header'
@@ -171,7 +171,7 @@ export function HistoryPage({ sessionId }: { sessionId?: string }) {
     if (!pending) return
     const id = pending.id
     const day = sessionDay(pending)
-    const description = `${formatDate(pending.performedOn)} · ${day?.name ?? 'Session'}`
+    const description = `${formatDate(pending.performedOn)}, ${day?.name ?? 'Session'}`
     const leave = sessionId === id
     setPending(null)
     if (leave) void navigate({ to: '/history', replace: true })
@@ -191,7 +191,7 @@ export function HistoryPage({ sessionId }: { sessionId?: string }) {
           <DialogTitle>Delete this day?</DialogTitle>
           <DialogDescription>
             {pending
-              ? `Removes ${formatDate(pending.performedOn)} · ${sessionDay(pending)?.name ?? 'Session'} and its sets. Other days stay.`
+              ? `Removes ${formatDate(pending.performedOn)}, ${sessionDay(pending)?.name ?? 'Session'} and its sets. Other days stay.`
               : null}
           </DialogDescription>
         </DialogHeader>
@@ -230,7 +230,7 @@ export function HistoryPage({ sessionId }: { sessionId?: string }) {
               : 'Every session you’ve logged or imported.'
           }
         />
-        <div className="rounded-lg border bg-card px-4 py-10 text-center">
+        <div className="panel px-4 py-10 text-center">
           <p className="text-sm font-medium">No sessions yet</p>
           <p className="mt-1 text-sm text-muted-foreground">
             Import your Excel file or finish a session.
@@ -262,9 +262,9 @@ export function HistoryPage({ sessionId }: { sessionId?: string }) {
         }
       />
 
-      <div className="mb-6 flex flex-wrap items-start gap-x-6 gap-y-4 rounded-lg border bg-card p-4 sm:flex-nowrap">
+      <div className="panel mb-6 flex flex-wrap items-start gap-x-6 gap-y-4 p-4 sm:flex-nowrap">
         <div>
-          <div className="eyebrow mb-2">Range</div>
+          <div className="field-label mb-2">Range</div>
           <div className="flex flex-wrap gap-1.5">
             {(
               [
@@ -284,25 +284,25 @@ export function HistoryPage({ sessionId }: { sessionId?: string }) {
           </div>
         </div>
         <div>
-          <div className="eyebrow mb-2">From – To</div>
+          <div className="field-label mb-2">From to</div>
           <div className="flex items-center gap-1.5">
             <Input
               type="date"
               value={from}
               max={to}
-              className="h-8 w-36 num"
+              className="h-9 w-36 measured"
               onChange={(e) => {
                 setPreset('custom')
                 setFrom(e.target.value)
               }}
             />
-            <span className="text-muted-foreground">–</span>
+            <span className="text-muted-foreground">to</span>
             <Input
               type="date"
               value={to}
               min={from}
               max={todayIso()}
-              className="h-8 w-36 num"
+              className="h-9 w-36 measured"
               onChange={(e) => {
                 setPreset('custom')
                 setTo(e.target.value)
@@ -311,7 +311,7 @@ export function HistoryPage({ sessionId }: { sessionId?: string }) {
           </div>
         </div>
         <div>
-          <div className="eyebrow mb-2">Program days</div>
+          <div className="field-label mb-2">Program days</div>
           <div className="flex flex-wrap gap-1.5">
             {days.map((day) => (
               <FilterChip
@@ -325,9 +325,9 @@ export function HistoryPage({ sessionId }: { sessionId?: string }) {
           </div>
         </div>
         <div className="shrink-0">
-          <div className="eyebrow mb-2">Exercise</div>
+          <div className="field-label mb-2">Exercise</div>
           <select
-            className="h-8 w-48 rounded-md border border-input bg-card px-2 text-sm outline-none focus:ring-2 focus:ring-ring/30"
+            className="h-9 w-48 rounded-[var(--radius-pill)] border border-input bg-paper-3 px-2 text-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring"
             value={exerciseId}
             onChange={(e) => setExerciseId(e.target.value)}
           >
@@ -342,12 +342,12 @@ export function HistoryPage({ sessionId }: { sessionId?: string }) {
       </div>
 
       {filtered.length === 0 ? (
-        <p className="rounded-lg border bg-card px-4 py-6 text-center text-sm text-muted-foreground">
+        <p className="panel px-4 py-6 text-center text-sm text-muted-foreground">
           No sessions match these filters.
         </p>
       ) : (
-        <div className="overflow-hidden rounded-lg border bg-card">
-          <div className="divide-y">
+        <div className="panel">
+          <div className="divide-y divide-border">
             {paged.map((session, index) => {
               const day = sessionDay(session)
               const setCount = sessionSets.filter(
@@ -357,26 +357,25 @@ export function HistoryPage({ sessionId }: { sessionId?: string }) {
                 <MotionRow
                   key={session.id}
                   index={index}
-                  className="group flex items-center gap-4 px-4 py-2.5 hover:bg-muted/50"
+                  className="group flex min-h-11 items-center gap-4 px-4 py-2.5 hover:bg-paper-3"
                 >
                   <Link
                     to="/history/$sessionId"
                     params={{ sessionId: session.id }}
                     className="flex flex-1 items-center gap-4"
                   >
-                    <span className="w-36 text-sm font-medium num">
+                    <span className="measured w-36 text-sm font-medium">
                       {formatDate(session.performedOn)}
                     </span>
-                    <span className="flex-1 text-sm text-muted-foreground num">
-                      {day?.name ?? 'Session'} · {setCount} sets
+                    <span className="measured flex-1 text-sm text-muted-foreground">
+                      {day?.name ?? 'Session'}, {setCount} sets
                     </span>
-                    <ChevronRight className="size-4 text-muted-foreground" />
                   </Link>
                   <Button
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="size-7 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                    className="size-9 text-destructive hover:bg-bad-soft hover:text-destructive"
                     aria-label={`Delete ${formatDate(session.performedOn)}`}
                     onClick={() => setPending(session)}
                   >
@@ -386,9 +385,9 @@ export function HistoryPage({ sessionId }: { sessionId?: string }) {
               )
             })}
           </div>
-          <div className="flex items-center justify-between border-t bg-muted/40 px-4 py-2.5 text-sm">
-            <span className="text-muted-foreground num">
-              {fromIndex}–{toIndex} of {filtered.length}
+          <div className="flex items-center justify-between border-t border-rule px-4 py-2.5 text-sm">
+            <span className="measured text-muted-foreground">
+              {fromIndex} to {toIndex} of {filtered.length}
             </span>
             {pageCount > 1 ? (
               <div className="flex gap-2">
@@ -467,7 +466,7 @@ function HistoryDetail({
               type="date"
               value={session.performedOn}
               max={todayIso()}
-              className="h-8 w-36 num"
+              className="h-9 w-36 measured"
               onChange={(e) => {
                 if (e.target.value) updateSessionDate(session.id, e.target.value)
               }}
@@ -476,7 +475,7 @@ function HistoryDetail({
               type="button"
               variant="outline"
               size="sm"
-              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+              className="text-destructive hover:bg-bad-soft hover:text-destructive"
               onClick={() => onDelete(session)}
             >
               <Trash2 className="size-4" />

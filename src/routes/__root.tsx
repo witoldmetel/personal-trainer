@@ -11,7 +11,7 @@ const queryClient = new QueryClient({
 
 export const Route = createRootRoute({
   component: RootComponent,
-  notFoundComponent: () => <Navigate to="/dashboard" replace />,
+  notFoundComponent: () => <Navigate to="/" replace />,
 })
 
 function RootComponent() {

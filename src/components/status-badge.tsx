@@ -33,9 +33,6 @@ export function StatusBadge({
 
   return (
     <Badge variant={variant} className={cn('font-medium', className)}>
-      {status === 'In progress' ? (
-        <span className="size-1.5 animate-pulse rounded-full bg-primary-foreground" />
-      ) : null}
       {status}
     </Badge>
   )

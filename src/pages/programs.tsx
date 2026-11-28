@@ -48,9 +48,9 @@ import type { Exercise, ProgramDay, ProgramExercise } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
 const editIconClass =
-  'size-7 text-primary hover:bg-primary-soft hover:text-primary'
+  'size-9 text-primary hover:bg-primary-soft hover:text-primary'
 const deleteIconClass =
-  'size-7 text-destructive hover:bg-destructive/10 hover:text-destructive'
+  'size-9 text-destructive hover:bg-bad-soft hover:text-destructive'
 
 type DialogKind =
   | { type: 'program' }
@@ -144,7 +144,7 @@ export function ProgramsPage() {
   )
   const weekdaySummary = days
     .filter((day) => day.weekday != null)
-    .map((day) => `${day.name} → ${weekdayLabel(day.weekday)}`)
+    .map((day) => `${day.name} on ${weekdayLabel(day.weekday)}`)
     .join(', ')
 
   return (
@@ -155,7 +155,7 @@ export function ProgramsPage() {
       />
 
       {programs.length === 0 ? (
-        <div className="max-w-md rounded-lg border bg-card p-6">
+        <div className="panel max-w-md p-6">
           <p className="text-sm text-muted-foreground">
             Create a program to lock your split, then start today’s session.
           </p>
@@ -169,14 +169,14 @@ export function ProgramsPage() {
           </Button>
         </div>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-[1fr_1fr_1.6fr]">
-          <section className="flex flex-col rounded-lg border bg-card">
-            <div className="flex items-center justify-between border-b px-4 py-2.5">
-              <span className="eyebrow">Programs</span>
+        <div className="grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-rule bg-rule min-[60rem]:grid-cols-[1fr_1fr_1.6fr]">
+          <section className="flex flex-col bg-paper-2">
+            <div className="flex items-center justify-between border-b border-rule px-4 py-2.5">
+              <span className="field-label">Programs</span>
               <Button
                 size="sm"
                 variant="ghost"
-                className="h-7 text-primary"
+                className="h-9 text-primary"
                 onClick={() => setDialog({ type: 'program' })}
               >
                 <Plus className="size-3.5" />
@@ -191,8 +191,8 @@ export function ProgramsPage() {
                   className={cn(
                     'group flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm',
                     program.id === programId
-                      ? 'bg-primary-soft font-medium text-primary shadow-[inset_3px_0_0_var(--primary)]'
-                      : 'hover:bg-muted',
+                      ? 'bg-accent-soft font-medium text-primary'
+                      : 'hover:bg-paper-3',
                   )}
                   onClick={() => {
                     setProgramId(program.id)
@@ -271,15 +271,15 @@ export function ProgramsPage() {
             </div>
           </section>
 
-          <section className="flex flex-col rounded-lg border bg-card">
-            <div className="flex items-center justify-between border-b px-4 py-2.5">
-              <span className="eyebrow">
-                Days{selectedProgram ? ` · ${selectedProgram.name}` : ''}
+          <section className="flex flex-col bg-paper-2">
+            <div className="flex items-center justify-between border-b border-rule px-4 py-2.5">
+              <span className="field-label">
+                Days{selectedProgram ? `, ${selectedProgram.name}` : ''}
               </span>
               <Button
                 size="sm"
                 variant="ghost"
-                className="h-7 text-primary"
+                className="h-9 text-primary"
                 disabled={!programId}
                 onClick={() => setDialog({ type: 'day' })}
               >
@@ -300,8 +300,8 @@ export function ProgramsPage() {
                     className={cn(
                       'group flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm',
                       day.id === dayId
-                        ? 'bg-primary-soft font-medium text-primary shadow-[inset_3px_0_0_var(--primary)]'
-                        : 'hover:bg-muted',
+                        ? 'bg-accent-soft font-medium text-primary'
+                        : 'hover:bg-paper-3',
                     )}
                     onClick={() => setDayId(day.id)}
                   >
@@ -363,15 +363,15 @@ export function ProgramsPage() {
             </div>
           </section>
 
-          <section className="flex flex-col rounded-lg border bg-card">
-            <div className="flex items-center justify-between border-b px-4 py-2.5">
-              <span className="eyebrow">
-                Exercises{selectedDay ? ` · ${selectedDay.name}` : ''}
+          <section className="flex flex-col bg-paper-2">
+            <div className="flex items-center justify-between border-b border-rule px-4 py-2.5">
+              <span className="field-label">
+                Exercises{selectedDay ? `, ${selectedDay.name}` : ''}
               </span>
               <Button
                 size="sm"
                 variant="ghost"
-                className="h-7 text-primary"
+                className="h-9 text-primary"
                 disabled={!dayId}
                 onClick={() => setDialog({ type: 'exercise' })}
               >
@@ -413,9 +413,9 @@ export function ProgramsPage() {
               />
             )}
             {dayExercises.length > 0 ? (
-              <div className="border-t px-4 py-2.5 text-xs text-muted-foreground">
+              <div className="border-t border-rule px-4 py-2.5 text-xs text-muted-foreground">
                 Same lift on two days stays separate in stats unless you pick
-                Same as — the match shows on every grouped day. Unlink with
+                Same as: the match shows on every grouped day. Unlink with
                 Separate. Removing a lift from a day does not delete past
                 sessions.
               </div>
@@ -426,12 +426,12 @@ export function ProgramsPage() {
 
       {programs.length > 0 && days.length > 0 ? (
         <FadeIn className="mt-4">
-        <section className="rounded-lg border bg-card">
-          <div className="border-b px-4 py-2.5">
-            <span className="eyebrow">Weekdays</span>
+        <section className="panel">
+          <div className="border-b border-rule px-4 py-2.5">
+            <span className="field-label">Weekdays</span>
             {selectedProgram ? (
               <span className="ml-2 text-xs font-normal text-muted-foreground">
-                · {selectedProgram.name}
+                {selectedProgram.name}
               </span>
             ) : null}
           </div>
@@ -853,7 +853,7 @@ function ExerciseRow({
               boxShadow: '0 10px 28px oklch(0.2 0.02 160 / 0.14)',
             }
       }
-      className="relative mb-0.5 flex items-center gap-2 rounded-md bg-card px-2 py-2.5 text-sm hover:bg-muted"
+      className="relative mb-0.5 flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-paper-2 px-2 py-2.5 text-sm hover:bg-paper-3"
     >
       <button
         type="button"
@@ -868,7 +868,7 @@ function ExerciseRow({
         <div className="font-medium">{name}</div>
         <div className="text-xs text-muted-foreground num">
           {pe.targetSets}×{pe.targetReps}
-          {pe.usesWeight ? '' : ' · no weight'}
+          {pe.usesWeight ? '' : ', no weight'}
         </div>
         {grouped || sameAsOptions.length > 0 ? (
           <Select

@@ -46,6 +46,7 @@ function NumberCell({
       data-logger-col={col}
       data-row-index={row.rowIndex}
       placeholder={field === 'weightKg' ? 'kg' : undefined}
+      aria-label={field === 'weightKg' ? 'Weight in kilograms' : 'Reps'}
       className={cn('cell-input', className)}
       onChange={(e) =>
         updateSet(row.setId, { [field]: parseNumber(e.target.value) })
@@ -92,17 +93,21 @@ export function SetLogger({ sessionId }: { sessionId: string }) {
 
   return (
     <>
-      <div className="hidden overflow-hidden rounded-lg border bg-card md:block">
-        <table className="w-full text-sm">
-          <thead className="bg-muted/60">
-            <tr className="text-left">
-              <th className="eyebrow w-[32%] px-4 py-2.5">Exercise</th>
-              <th className="eyebrow w-16 px-3 py-2.5">Set</th>
-              <th className="eyebrow w-32 px-3 py-2.5">Reps</th>
-              <th className="eyebrow w-36 px-3 py-2.5">Weight (kg)</th>
-              <th className="eyebrow px-4 py-2.5">Last time</th>
+      <div className="panel hidden min-[60rem]:block">
+        <table className="ledger">
+          <thead>
+            <tr className="border-b border-rule">
+              <th className="field-label w-[32%] px-4 py-2.5 font-medium">
+                Exercise
+              </th>
+              <th className="field-label w-16 px-3 py-2.5 font-medium">Set</th>
+              <th className="field-label w-32 px-3 py-2.5 font-medium">Reps</th>
+              <th className="field-label w-36 px-3 py-2.5 font-medium">
+                Weight (kg)
+              </th>
+              <th className="field-label px-4 py-2.5 font-medium">Last time</th>
               {canRemoveSets ? (
-                <th className="eyebrow w-12 px-2 py-2.5">
+                <th className="field-label w-12 px-2 py-2.5 font-medium">
                   <span className="sr-only">Remove set</span>
                 </th>
               ) : null}
@@ -120,25 +125,28 @@ export function SetLogger({ sessionId }: { sessionId: string }) {
                 return (
                   <tr
                     key={row.setId}
-                    className={cn(i === 0 && 'border-t', filled(row) && 'bg-primary-soft/70')}
+                    className={cn(
+                      i === 0 && 'border-t border-rule',
+                      filled(row) && 'bg-ok-soft',
+                    )}
                   >
                     {i === 0 ? (
                       <td
                         rowSpan={group.rows.length}
-                        className="border-r bg-card px-4 py-3 align-top"
+                        className="border-r border-rule bg-paper-2 px-4 py-3 align-top"
                       >
                         <div className="font-medium">{row.exerciseName}</div>
                         {pe ? (
-                          <div className="mt-0.5 text-xs text-muted-foreground num">
+                          <div className="measured mt-0.5 text-xs text-muted-foreground">
                             Target {pe.targetSets}×{pe.targetReps}
-                            {pe.usesWeight ? '' : ' · no weight'}
+                            {pe.usesWeight ? '' : ', no weight'}
                           </div>
                         ) : null}
                         <Button
                           type="button"
                           variant="ghost"
                           size="sm"
-                          className="-ml-2 mt-2 h-7 text-primary"
+                          className="-ml-2 mt-2 h-9 text-primary"
                           onClick={() => addSet(row.sessionId, row.exerciseId)}
                         >
                           <Plus className="size-3.5" />
@@ -146,7 +154,7 @@ export function SetLogger({ sessionId }: { sessionId: string }) {
                         </Button>
                       </td>
                     ) : null}
-                    <td className="px-3 py-1 text-muted-foreground num">
+                    <td className="measured px-3 py-1 text-muted-foreground">
                       {row.setNumber}
                     </td>
                     <td className="px-2 py-1">
@@ -156,11 +164,11 @@ export function SetLogger({ sessionId }: { sessionId: string }) {
                       {row.usesWeight ? (
                         <NumberCell row={row} field="weightKg" col="weight" />
                       ) : (
-                        <span className="px-2 text-muted-foreground">—</span>
+                        <span className="px-2 text-muted-foreground">none</span>
                       )}
                     </td>
-                    <td className="px-4 py-1 text-muted-foreground num">
-                      {row.lastTime ?? '—'}
+                    <td className="measured px-4 py-1 text-cool">
+                      {row.lastTime ?? 'none'}
                     </td>
                     {canRemoveSets ? (
                       <td className="px-1 py-1">
@@ -169,7 +177,7 @@ export function SetLogger({ sessionId }: { sessionId: string }) {
                           variant="ghost"
                           size="icon"
                           disabled={!canRemove}
-                          className="size-7 text-destructive hover:bg-destructive/10 hover:text-destructive disabled:text-muted-foreground"
+                          className="size-9 text-destructive hover:bg-bad-soft hover:text-destructive disabled:text-muted-foreground"
                           aria-label={
                             canRemove
                               ? `Remove set ${row.setNumber}`
@@ -189,16 +197,16 @@ export function SetLogger({ sessionId }: { sessionId: string }) {
         </table>
       </div>
 
-      <div className="flex flex-col gap-3 md:hidden">
+      <div className="flex flex-col gap-3 min-[60rem]:hidden">
         {groups.map((group) => (
-          <div key={group.exerciseId} className="rounded-lg border bg-card">
-            <div className="flex items-baseline justify-between border-b px-4 py-3">
+          <div key={group.exerciseId} className="panel">
+            <div className="flex items-baseline justify-between border-b border-rule px-4 py-3">
               <div className="font-medium">{group.name}</div>
-              <div className="text-xs text-muted-foreground num">
-                Last: {group.rows[0]?.lastTime ?? '—'}
+              <div className="measured text-xs text-cool">
+                Last: {group.rows[0]?.lastTime ?? 'none'}
               </div>
             </div>
-            <div className="divide-y">
+            <div className="divide-y divide-border">
               {group.rows.map((row) => {
                 const canRemove = canRemoveSets && group.rows.length > 1
                 return (
@@ -206,24 +214,24 @@ export function SetLogger({ sessionId }: { sessionId: string }) {
                     key={row.setId}
                     className={cn(
                       'flex items-center gap-3 px-4 py-2',
-                      filled(row) && 'bg-primary-soft/70',
+                      filled(row) && 'bg-ok-soft',
                     )}
                   >
-                    <span className="w-12 text-xs text-muted-foreground num">
+                    <span className="measured w-12 text-xs text-muted-foreground">
                       Set {row.setNumber}
                     </span>
                     <NumberCell
                       row={row}
                       field="reps"
                       col="reps"
-                      className="h-10 flex-1 border-input bg-background"
+                      className="h-11 flex-1 border-input bg-paper-3"
                     />
                     {row.usesWeight ? (
                       <NumberCell
                         row={row}
                         field="weightKg"
                         col="weight"
-                        className="h-10 flex-1 border-input bg-background"
+                        className="h-11 flex-1 border-input bg-paper-3"
                       />
                     ) : null}
                     {canRemoveSets ? (
@@ -232,7 +240,7 @@ export function SetLogger({ sessionId }: { sessionId: string }) {
                         variant="ghost"
                         size="icon"
                         disabled={!canRemove}
-                        className="size-8 shrink-0 text-destructive hover:bg-destructive/10 hover:text-destructive disabled:text-muted-foreground"
+                        className="size-11 shrink-0 text-destructive hover:bg-bad-soft hover:text-destructive disabled:text-muted-foreground"
                         aria-label={
                           canRemove
                             ? `Remove set ${row.setNumber}`

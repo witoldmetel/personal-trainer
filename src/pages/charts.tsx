@@ -143,16 +143,16 @@ export function ChartsPage() {
         title="Charts"
         subtitle={
           exerciseId !== 'all' && !usesLoad
-            ? 'Reps over time for this lift — no weight logged.'
+            ? 'Reps over time for this lift. No weight logged.'
             : program
               ? `Progress for ${program.name}. Pick an exercise to see its trend.`
               : 'Pick an exercise to see its weight and 1RM trend.'
         }
       />
 
-      <div className="mb-6 flex flex-wrap items-start gap-x-6 gap-y-4 rounded-lg border bg-card p-4 sm:flex-nowrap">
+      <div className="panel mb-6 flex flex-wrap items-start gap-x-6 gap-y-4 p-4 sm:flex-nowrap">
         <div>
-          <div className="eyebrow mb-2">Range</div>
+          <div className="field-label mb-2">Range</div>
           <div className="flex flex-wrap gap-1.5">
             {(
               [
@@ -172,25 +172,25 @@ export function ChartsPage() {
           </div>
         </div>
         <div>
-          <div className="eyebrow mb-2">From – To</div>
+          <div className="field-label mb-2">From to</div>
           <div className="flex items-center gap-1.5">
             <Input
               type="date"
               value={from}
               max={to}
-              className="h-8 w-36 num"
+              className="h-9 w-36 measured"
               onChange={(e) => {
                 setPreset('custom')
                 setFrom(e.target.value)
               }}
             />
-            <span className="text-muted-foreground">–</span>
+            <span className="text-muted-foreground">to</span>
             <Input
               type="date"
               value={to}
               min={from}
               max={todayIso()}
-              className="h-8 w-36 num"
+              className="h-9 w-36 measured"
               onChange={(e) => {
                 setPreset('custom')
                 setTo(e.target.value)
@@ -199,7 +199,7 @@ export function ChartsPage() {
           </div>
         </div>
         <div>
-          <div className="eyebrow mb-2">Program days</div>
+          <div className="field-label mb-2">Program days</div>
           <div className="flex flex-wrap gap-1.5">
             {days.map((day) => (
               <FilterChip
@@ -213,9 +213,9 @@ export function ChartsPage() {
           </div>
         </div>
         <div className="shrink-0">
-          <div className="eyebrow mb-2">Exercise</div>
+          <div className="field-label mb-2">Exercise</div>
           <select
-            className="h-8 w-48 rounded-md border border-input bg-card px-2 text-sm outline-none focus:ring-2 focus:ring-ring/30"
+            className="h-9 w-48 rounded-[var(--radius-pill)] border border-input bg-paper-3 px-2 text-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring"
             value={exerciseId}
             onChange={(e) => setExerciseId(e.target.value)}
           >
@@ -229,7 +229,7 @@ export function ChartsPage() {
         </div>
       </div>
 
-      <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="panel mb-6 grid grid-cols-2 divide-x divide-y divide-border min-[60rem]:grid-cols-4 min-[60rem]:divide-y-0">
         <SummaryCard label="Sessions" value={String(view.sessionCount)} />
         <SummaryCard
           label={
@@ -239,7 +239,7 @@ export function ChartsPage() {
             exerciseId !== 'all' && !usesLoad
               ? String(totalReps)
               : view.totalVolume === 0
-                ? '—'
+                ? '0'
                 : formatKg(view.totalVolume, 0)
           }
         />
@@ -288,7 +288,7 @@ export function ChartsPage() {
         ) : usesLoad ? (
           <>
             <ChartCard
-              title={`Best weight · ${selectedExercise?.label ?? 'Exercise'}`}
+              title={`Best weight, ${selectedExercise?.label ?? 'Exercise'}`}
               description="Heaviest filled set each session. Dashed line is the trend."
             >
               <TimeSeriesChart
@@ -324,7 +324,7 @@ export function ChartsPage() {
         ) : (
           <>
             <ChartCard
-              title={`Best reps · ${selectedExercise?.label ?? 'Exercise'}`}
+              title={`Best reps, ${selectedExercise?.label ?? 'Exercise'}`}
               description="Highest filled set each session. Dashed line is the trend."
             >
               <TimeSeriesChart
@@ -348,9 +348,9 @@ export function ChartsPage() {
         )}
       </div>
 
-      <div className="overflow-hidden rounded-lg border bg-card">
-        <div className="border-b px-4 py-3">
-          <h2 className="text-sm font-semibold">Progress and regress</h2>
+      <div className="panel">
+        <div className="border-b border-rule px-4 py-3">
+          <h2 className="text-sm font-medium">Progress and regress</h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
             First vs last logged session in the current filters.
           </p>
@@ -361,29 +361,29 @@ export function ChartsPage() {
           </p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-muted/60 text-left">
-                <tr>
-                  <th className="eyebrow px-4 py-2">Exercise</th>
-                  <th className="eyebrow px-3 py-2">First</th>
-                  <th className="eyebrow px-3 py-2">Last</th>
-                  <th className="eyebrow px-3 py-2">Change</th>
-                  <th className="eyebrow px-3 py-2">Trend</th>
+            <table className="ledger min-w-[640px]">
+              <thead>
+                <tr className="border-b border-rule text-left">
+                  <th className="field-label px-4 py-2 font-medium">Exercise</th>
+                  <th className="field-label px-3 py-2 font-medium">First</th>
+                  <th className="field-label px-3 py-2 font-medium">Last</th>
+                  <th className="field-label px-3 py-2 font-medium">Change</th>
+                  <th className="field-label px-3 py-2 font-medium">Trend</th>
                 </tr>
               </thead>
-              <tbody className="divide-y">
+              <tbody className="divide-y divide-border">
                 {view.movers.map((row) => (
                   <tr key={row.exerciseId}>
                     <td className="px-4 py-2.5 align-middle font-medium">
                       {row.exerciseName}
                     </td>
-                    <td className="px-3 py-2.5 align-middle text-muted-foreground num whitespace-nowrap">
+                    <td className="measured px-3 py-2.5 align-middle whitespace-nowrap text-muted-foreground">
                       {describePoint(row.first, row.metric)}
                     </td>
-                    <td className="px-3 py-2.5 align-middle text-muted-foreground num whitespace-nowrap">
+                    <td className="measured px-3 py-2.5 align-middle whitespace-nowrap text-muted-foreground">
                       {describePoint(row.last, row.metric)}
                     </td>
-                    <td className="px-3 py-2.5 align-middle num whitespace-nowrap">
+                    <td className="measured px-3 py-2.5 align-middle whitespace-nowrap">
                       {changeLabel(row)}
                     </td>
                     <td className="px-3 py-2.5 align-middle">

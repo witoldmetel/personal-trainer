@@ -15,10 +15,10 @@ export function FilterChip({
       type="button"
       onClick={onClick}
       className={cn(
-        'h-8 cursor-pointer rounded-md border px-3 text-sm font-medium transition-colors',
+        'inline-flex h-9 min-h-9 cursor-pointer items-center rounded-[4px] border px-3 text-sm font-medium transition-[color,background-color,border-color] duration-[var(--dur-micro)] ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
         active
           ? 'border-primary bg-primary-soft text-primary'
-          : 'bg-card text-foreground hover:bg-muted',
+          : 'border-border bg-paper-2 text-foreground hover:bg-paper-3',
       )}
     >
       {children}

@@ -79,7 +79,7 @@ export function ImportPage() {
                 className={cn(
                   'grid size-6 place-items-center rounded-full text-xs font-semibold',
                   (done || current) && 'bg-primary text-primary-foreground',
-                  !done && !current && 'bg-muted text-muted-foreground',
+                  !done && !current && 'bg-paper-3 text-muted-foreground',
                 )}
               >
                 {done ? <Check className="size-3.5" /> : item.n}
@@ -99,8 +99,8 @@ export function ImportPage() {
 
       {step === 1 ? (
         <div className="flex flex-col gap-3">
-          <div className="rounded-lg border bg-card p-4">
-            <label className="flex min-h-[240px] cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border px-6 py-16 text-center transition-colors hover:border-primary/50 hover:bg-primary-soft/40">
+          <div className="panel p-4">
+            <label className="flex min-h-[240px] cursor-pointer flex-col items-center justify-center gap-2 rounded-[var(--radius-card)] border border-dashed border-border px-6 py-16 text-center transition-[border-color,background-color] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:border-rule-2 hover:bg-paper-3">
               <CloudUpload className="size-8 text-primary" />
               <span className="text-sm font-semibold">
                 Drop a file or click to browse
@@ -108,7 +108,7 @@ export function ImportPage() {
               <span className="text-xs text-muted-foreground">.xlsx / .csv</span>
               <span className="max-w-sm text-xs text-muted-foreground">
                 Works with a tall log (one row per set) or the Average To Jacked
-                Day 1–4 sheets.
+                Day 1 to 4 sheets.
               </span>
               <Input
                 type="file"
@@ -132,7 +132,7 @@ export function ImportPage() {
               Match your spreadsheet columns, then preview.
             </p>
           ) : (
-            <div className="overflow-hidden rounded-lg border bg-card">
+            <div className="panel">
               <table className="w-full text-sm">
                 <thead className="bg-muted/50 text-left text-muted-foreground">
                   <tr>
@@ -195,7 +195,7 @@ export function ImportPage() {
               Match your spreadsheet columns, then preview.
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-lg border bg-card">
+            <div className="panel overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="bg-muted/50 text-left text-muted-foreground">
                   <tr>
