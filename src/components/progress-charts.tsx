@@ -75,13 +75,13 @@ export function TimeSeriesChart({
     const trend =
       showTrend && rows.length >= 3
         ? linearRegressionY(rows, {
-          x: 'date',
-          y: 'value',
-          stroke: TREND,
-          strokeWidth: 1.5,
-          strokeDasharray: '5 4',
-          ci: 0,
-        })
+            x: 'date',
+            y: 'value',
+            stroke: TREND,
+            strokeWidth: 1.5,
+            strokeDasharray: '5 4',
+            ci: 0,
+          })
         : null
     const definition = defineChart({
       marks: trend ? [trend, line] : [line],

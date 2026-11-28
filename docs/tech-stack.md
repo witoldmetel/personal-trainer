@@ -227,7 +227,7 @@ All of the above is on free tiers: Cloudflare Workers, Supabase Free, GitHub OAu
 
 - Linter and formatter: **https://biomejs.dev/** (`@biomejs/biome`, `biome.json`).
 - Scripts: `pnpm lint`, `pnpm lint:fix`, `pnpm format`.
-- Do not add ESLint, Prettier, oxlint, or a second formatter.
+- Cursor format-on-save uses Biome (`.vscode/settings.json`). Do not add ESLint, Prettier, oxlint, or a second formatter.
 - Cursor rules live in `.cursor/rules/` (`stack.mdc`, `shadcn-ui.mdc`, `biome.mdc`).
 
 ## 10. How later phases plug in

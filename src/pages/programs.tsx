@@ -68,14 +68,14 @@ type DialogKind =
   | { type: 'edit-day'; id: string; name: string }
   | { type: 'exercise' }
   | {
-      type: 'rename'
-      exerciseId: string
-      name: string
-      peId: string
-      sets: number
-      reps: number
-      usesWeight: boolean
-    }
+    type: 'rename'
+    exerciseId: string
+    name: string
+    peId: string
+    sets: number
+    reps: number
+    usesWeight: boolean
+  }
 
 type ConfirmKind =
   | { type: 'program'; id: string; name: string }
@@ -250,8 +250,8 @@ export function ProgramsPage() {
                     <div className="flex items-center gap-2">
                       <span className="truncate">{program.name}</span>
                       {program.isActive ||
-                      (!programs.some((item) => item.isActive) &&
-                        program.id === current?.id) ? (
+                        (!programs.some((item) => item.isActive) &&
+                          program.id === current?.id) ? (
                         <Badge variant="success">Active</Badge>
                       ) : null}
                     </div>
@@ -809,24 +809,24 @@ function ExerciseDayList({
           partners.length === 1
             ? `Same as ${peSlotLabel(partners[0], exercises, programDays)}`
             : `Grouped with ${partners
-                .map((member) => peSlotLabel(member, exercises, programDays))
-                .join(', ')}`
+              .map((member) => peSlotLabel(member, exercises, programDays))
+              .join(', ')}`
         const sameAsOptions = grouped
           ? []
           : programExercises
-              .filter((other) => other.id !== pe.id)
-              .map((other) => {
-                const otherGroup = sameAsGroup(programExercises, other.id)
-                const label =
-                  otherGroup.length > 1
-                    ? `Join ${otherGroup
-                        .map((member) =>
-                          peSlotLabel(member, exercises, programDays),
-                        )
-                        .join(', ')}`
-                    : `Same as ${peSlotLabel(other, exercises, programDays)}`
-                return { id: other.id, label }
-              })
+            .filter((other) => other.id !== pe.id)
+            .map((other) => {
+              const otherGroup = sameAsGroup(programExercises, other.id)
+              const label =
+                otherGroup.length > 1
+                  ? `Join ${otherGroup
+                    .map((member) =>
+                      peSlotLabel(member, exercises, programDays),
+                    )
+                    .join(', ')}`
+                  : `Same as ${peSlotLabel(other, exercises, programDays)}`
+              return { id: other.id, label }
+            })
         return (
           <ExerciseRow
             key={pe.id}
@@ -900,10 +900,10 @@ function ExerciseRow({
         reduce
           ? undefined
           : {
-              scale: 1.02,
-              zIndex: 20,
-              boxShadow: 'var(--shadow-lift)',
-            }
+            scale: 1.02,
+            zIndex: 20,
+            boxShadow: 'var(--shadow-lift)',
+          }
       }
       className="relative mb-0.5 flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-paper-2 px-2 py-2.5 text-sm hover:bg-paper-3"
     >
@@ -1044,8 +1044,8 @@ function EditorDialog({
     defaultValues: {
       name:
         dialog?.type === 'rename' ||
-        dialog?.type === 'edit-program' ||
-        dialog?.type === 'edit-day'
+          dialog?.type === 'edit-program' ||
+          dialog?.type === 'edit-day'
           ? dialog.name
           : '',
       targetSets: dialog?.type === 'rename' ? dialog.sets : 3,

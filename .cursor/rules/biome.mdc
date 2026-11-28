@@ -8,6 +8,7 @@ alwaysApply: false
 
 - Linter and formatter: Biome (`biome.json`). Commands: `pnpm lint`, `pnpm lint:fix`, `pnpm format`.
 - Do not add ESLint, Prettier, oxlint, or a second formatter.
-- Match `biome.json`: 2-space indent, single quotes, semicolons as needed.
+- Cursor in this repo uses Biome on save via `.vscode/settings.json`. Do not use the TypeScript language formatter or Prettier here.
+- Match `biome.json`: 2-space indent, single quotes in JS, double quotes in JSX, semicolons as needed.
 - Do not run lint/format unless the user asks. Typecheck with `tsc` is fine when compiling.
 - Prefer fixing the code over adding `biome-ignore`. If an ignore is required, keep it one line and say why.
