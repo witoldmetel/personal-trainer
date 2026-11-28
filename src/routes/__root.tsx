@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { Navigate, Outlet, createRootRoute } from '@tanstack/react-router'
+import { createRootRoute, Navigate, Outlet } from '@tanstack/react-router'
 import { Toaster } from '@/components/ui/sonner'
 import { AuthProvider } from '@/lib/auth'
 

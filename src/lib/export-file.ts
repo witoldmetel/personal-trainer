@@ -20,18 +20,14 @@ function fileSlug(name: string): string {
   )
 }
 
-function exerciseName(
-  state: StoreState,
-  exerciseId: string,
-): string | null {
-  const name = state.exercises.find((item) => item.id === exerciseId)?.name.trim()
+function exerciseName(state: StoreState, exerciseId: string): string | null {
+  const name = state.exercises
+    .find((item) => item.id === exerciseId)
+    ?.name.trim()
   return name || null
 }
 
-function planMappedSets(
-  state: StoreState,
-  programId: string,
-): MappedSet[] {
+function planMappedSets(state: StoreState, programId: string): MappedSet[] {
   const days = state.programDays
     .filter((day) => day.programId === programId)
     .sort((a, b) => a.sortOrder - b.sortOrder)
@@ -61,17 +57,16 @@ function planMappedSets(
   return rows
 }
 
-function historyMappedSets(
-  state: StoreState,
-  programId: string,
-): MappedSet[] {
+function historyMappedSets(state: StoreState, programId: string): MappedSet[] {
   const dayById = new Map(
     state.programDays
       .filter((day) => day.programId === programId)
       .map((day) => [day.id, day] as const),
   )
   const sessions = state.sessions
-    .filter((session) => session.programDayId && dayById.has(session.programDayId))
+    .filter(
+      (session) => session.programDayId && dayById.has(session.programDayId),
+    )
     .sort((a, b) => {
       const byDate = compareIso(a.performedOn, b.performedOn)
       return byDate !== 0 ? byDate : a.id.localeCompare(b.id)
@@ -86,12 +81,10 @@ function historyMappedSets(
       .filter((set) => set.sessionId === session.id && isFilledSet(set))
       .sort((a, b) => {
         const peA = state.programExercises.find(
-          (pe) =>
-            pe.programDayId === day.id && pe.exerciseId === a.exerciseId,
+          (pe) => pe.programDayId === day.id && pe.exerciseId === a.exerciseId,
         )
         const peB = state.programExercises.find(
-          (pe) =>
-            pe.programDayId === day.id && pe.exerciseId === b.exerciseId,
+          (pe) => pe.programDayId === day.id && pe.exerciseId === b.exerciseId,
         )
         const byLift = (peA?.sortOrder ?? 999) - (peB?.sortOrder ?? 999)
         if (byLift !== 0) return byLift

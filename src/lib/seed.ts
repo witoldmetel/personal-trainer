@@ -14,10 +14,34 @@ const programs: Program[] = [
 ]
 
 const programDays: ProgramDay[] = [
-  { id: 'day_1', programId: 'prog_home', name: 'Day 1', sortOrder: 0, weekday: null },
-  { id: 'day_2', programId: 'prog_home', name: 'Day 2', sortOrder: 1, weekday: null },
-  { id: 'day_3', programId: 'prog_home', name: 'Day 3', sortOrder: 2, weekday: null },
-  { id: 'day_4', programId: 'prog_home', name: 'Day 4', sortOrder: 3, weekday: null },
+  {
+    id: 'day_1',
+    programId: 'prog_home',
+    name: 'Day 1',
+    sortOrder: 0,
+    weekday: null,
+  },
+  {
+    id: 'day_2',
+    programId: 'prog_home',
+    name: 'Day 2',
+    sortOrder: 1,
+    weekday: null,
+  },
+  {
+    id: 'day_3',
+    programId: 'prog_home',
+    name: 'Day 3',
+    sortOrder: 2,
+    weekday: null,
+  },
+  {
+    id: 'day_4',
+    programId: 'prog_home',
+    name: 'Day 4',
+    sortOrder: 3,
+    weekday: null,
+  },
 ]
 
 const exercises: Exercise[] = [
@@ -111,11 +135,7 @@ function sets(
   }))
 }
 
-function session(
-  id: string,
-  programDayId: string,
-  daysAgo: number,
-): Session {
+function session(id: string, programDayId: string, daysAgo: number): Session {
   return {
     id,
     programDayId,

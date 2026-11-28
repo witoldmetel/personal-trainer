@@ -8,8 +8,8 @@ import {
 } from '@/lib/schedule'
 import { supabase } from '@/lib/supabase'
 import {
-  isFilledSet,
   type Exercise,
+  isFilledSet,
   type Program,
   type ProgramDay,
   type ProgramExercise,
@@ -129,7 +129,9 @@ function parseMoverPeIds(value: unknown): string[] {
       : []
   if (!Array.isArray(raw)) return []
   return raw
-    .filter((item): item is string => typeof item === 'string' && item.length > 0)
+    .filter(
+      (item): item is string => typeof item === 'string' && item.length > 0,
+    )
     .slice(0, 4)
 }
 
@@ -172,10 +174,7 @@ export async function loadGym(): Promise<StoreState> {
     sessions,
     sessionSets,
   ] = await Promise.all([
-    fetchRows<ProgramRow>(
-      'programs',
-      'id, name, is_active, mover_pe_ids',
-    ),
+    fetchRows<ProgramRow>('programs', 'id, name, is_active, mover_pe_ids'),
     fetchRows<ProgramDayRow>(
       'program_days',
       'id, program_id, name, sort_order, weekday',
@@ -196,7 +195,10 @@ export async function loadGym(): Promise<StoreState> {
   ])
 
   let programsResult = programs
-  if (programsResult.error && isUnknownProgramSettings(programsResult.error.message)) {
+  if (
+    programsResult.error &&
+    isUnknownProgramSettings(programsResult.error.message)
+  ) {
     programsResult = await fetchRows<ProgramRow>('programs', 'id, name')
   }
 
@@ -302,47 +304,47 @@ export async function loadGym(): Promise<StoreState> {
   if (missing.length > 0 || changedFlags.length > 0) {
     const uid = await userId()
     if (missing.length > 0) {
-    try {
-      await insertChunked(
-        'program_exercises',
-        missing.map((row) => ({
-          id: row.id,
-          user_id: uid,
-          program_day_id: row.programDayId,
-          exercise_id: row.exerciseId,
-          sort_order: row.sortOrder,
-          target_sets: row.targetSets,
-          target_reps: row.targetReps,
-          uses_weight: row.usesWeight,
-        })),
-      )
-    } catch {
-      await insertChunked(
-        'program_exercises',
-        missing.map((row) => ({
-          id: row.id,
-          user_id: uid,
-          program_day_id: row.programDayId,
-          exercise_id: row.exerciseId,
-          sort_order: row.sortOrder,
-          target_sets: row.targetSets,
-          target_reps: row.targetReps,
-        })),
-      )
+      try {
+        await insertChunked(
+          'program_exercises',
+          missing.map((row) => ({
+            id: row.id,
+            user_id: uid,
+            program_day_id: row.programDayId,
+            exercise_id: row.exerciseId,
+            sort_order: row.sortOrder,
+            target_sets: row.targetSets,
+            target_reps: row.targetReps,
+            uses_weight: row.usesWeight,
+          })),
+        )
+      } catch {
+        await insertChunked(
+          'program_exercises',
+          missing.map((row) => ({
+            id: row.id,
+            user_id: uid,
+            program_day_id: row.programDayId,
+            exercise_id: row.exerciseId,
+            sort_order: row.sortOrder,
+            target_sets: row.targetSets,
+            target_reps: row.targetReps,
+          })),
+        )
+      }
     }
-  }
-  for (const row of changedFlags) {
-    try {
-      await persistProgramExerciseTargets(
-        row.id,
-        row.targetSets,
-        row.targetReps,
-        row.usesWeight,
-      )
-    } catch {
-      break
+    for (const row of changedFlags) {
+      try {
+        await persistProgramExerciseTargets(
+          row.id,
+          row.targetSets,
+          row.targetReps,
+          row.usesWeight,
+        )
+      } catch {
+        break
+      }
     }
-  }
   }
   return ensureTodaySessionSets(next)
 }
@@ -350,7 +352,8 @@ export async function loadGym(): Promise<StoreState> {
 function deriveMissingProgramExercises(state: StoreState): ProgramExercise[] {
   const missing: ProgramExercise[] = []
   for (const day of state.programDays) {
-    if (state.programExercises.some((pe) => pe.programDayId === day.id)) continue
+    if (state.programExercises.some((pe) => pe.programDayId === day.id))
+      continue
     const daySessions = state.sessions
       .filter((session) => session.programDayId === day.id)
       .sort((a, b) => compareIso(a.performedOn, b.performedOn))
@@ -584,7 +587,10 @@ export async function persistSessionDates(
 }
 
 export async function persistRenameProgram(id: string, name: string) {
-  const { error } = await client().from('programs').update({ name }).eq('id', id)
+  const { error } = await client()
+    .from('programs')
+    .update({ name })
+    .eq('id', id)
   await throwIfError(error)
 }
 
@@ -665,15 +671,13 @@ export async function persistProgramExerciseSameAs(
 
 export async function persistSession(session: Session) {
   const uid = await userId()
-  const { error } = await client()
-    .from('sessions')
-    .upsert({
-      id: session.id,
-      user_id: uid,
-      program_day_id: session.programDayId,
-      performed_on: session.performedOn,
-      status: session.status,
-    })
+  const { error } = await client().from('sessions').upsert({
+    id: session.id,
+    user_id: uid,
+    program_day_id: session.programDayId,
+    performed_on: session.performedOn,
+    status: session.status,
+  })
   await throwIfError(error)
 }
 
@@ -695,7 +699,10 @@ export async function persistSets(sets: SessionSet[]) {
   )
 }
 
-export async function persistSessionStatus(sessionId: string, status: SessionStatus) {
+export async function persistSessionStatus(
+  sessionId: string,
+  status: SessionStatus,
+) {
   const { error } = await client()
     .from('sessions')
     .update({ status })
@@ -703,7 +710,10 @@ export async function persistSessionStatus(sessionId: string, status: SessionSta
   await throwIfError(error)
 }
 
-export async function persistSessionDate(sessionId: string, performedOn: string) {
+export async function persistSessionDate(
+  sessionId: string,
+  performedOn: string,
+) {
   const { error } = await client()
     .from('sessions')
     .update({ performed_on: dateIso(performedOn) })
@@ -720,7 +730,10 @@ export async function persistSetPatch(
     row.reps = patch.reps == null ? null : Math.round(patch.reps)
   }
   if ('weightKg' in patch) row.weight_kg = patch.weightKg
-  const { error } = await client().from('session_sets').update(row).eq('id', setId)
+  const { error } = await client()
+    .from('session_sets')
+    .update(row)
+    .eq('id', setId)
   await throwIfError(error)
 }
 
@@ -850,7 +863,10 @@ export async function persistRenameExercise(exerciseId: string, name: string) {
 }
 
 export async function persistRemoveProgramExercise(id: string) {
-  const { error } = await client().from('program_exercises').delete().eq('id', id)
+  const { error } = await client()
+    .from('program_exercises')
+    .delete()
+    .eq('id', id)
   await throwIfError(error)
 }
 

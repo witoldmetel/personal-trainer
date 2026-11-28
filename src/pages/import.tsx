@@ -1,10 +1,9 @@
+import { Check, CloudUpload, Download } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { Check, CloudUpload, Download } from 'lucide-react'
 import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { cn } from '@/lib/utils'
 import {
   Select,
   SelectContent,
@@ -12,19 +11,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import {
-  buildProgramExport,
-  downloadProgramExport,
-} from '@/lib/export-file'
+import { buildProgramExport, downloadProgramExport } from '@/lib/export-file'
 import {
   APP_FIELDS,
-  parseUpload,
-  remapTall,
   type AppField,
   type ParsedSpreadsheet,
+  parseUpload,
+  remapTall,
 } from '@/lib/import-file'
 import { activeProgram } from '@/lib/program'
 import { useStore } from '@/lib/store'
+import { cn } from '@/lib/utils'
 
 export function ImportPage() {
   const store = useStore()
@@ -51,7 +48,7 @@ export function ImportPage() {
   const mappedRows =
     parsed?.kind === 'tall' && parsed.grid.length > 1
       ? remapTall(parsed.headers, parsed.grid.slice(1), mapping)
-      : parsed?.allRows ?? []
+      : (parsed?.allRows ?? [])
   const preview = mappedRows.slice(0, 12)
 
   const steps = [
@@ -130,17 +127,23 @@ export function ImportPage() {
       {step === 1 ? (
         <div className="flex flex-col gap-3">
           <div className="panel p-4">
-            <label className="flex min-h-[240px] cursor-pointer flex-col items-center justify-center gap-2 rounded-[var(--radius-card)] border border-dashed border-border px-6 py-16 text-center transition-[border-color,background-color] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:border-rule-2 hover:bg-paper-3">
+            <label
+              htmlFor="import-file"
+              className="flex min-h-[240px] cursor-pointer flex-col items-center justify-center gap-2 rounded-[var(--radius-card)] border border-dashed border-border px-6 py-16 text-center transition-[border-color,background-color] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:border-rule-2 hover:bg-paper-3"
+            >
               <CloudUpload className="size-8 text-primary" />
               <span className="text-sm font-semibold">
                 Drop a file or click to browse
               </span>
-              <span className="text-xs text-muted-foreground">.xlsx / .csv</span>
+              <span className="text-xs text-muted-foreground">
+                .xlsx / .csv
+              </span>
               <span className="max-w-sm text-xs text-muted-foreground">
                 Tall log (one row per set) or Average To Jacked Day 1 to 4
                 sheets. Export uses the tall columns; undated rows are the plan.
               </span>
               <Input
+                id="import-file"
                 type="file"
                 accept=".xlsx,.xls,.csv,.html"
                 className="hidden"
@@ -167,7 +170,9 @@ export function ImportPage() {
                 <thead className="bg-muted/50 text-left text-muted-foreground">
                   <tr>
                     <th className="px-3 py-2 font-medium">App field</th>
-                    <th className="px-3 py-2 font-medium">Spreadsheet column</th>
+                    <th className="px-3 py-2 font-medium">
+                      Spreadsheet column
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -237,14 +242,21 @@ export function ImportPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {preview.map((row, i) => (
-                    <tr key={i} className="border-t">
+                  {preview.map((row) => (
+                    <tr
+                      key={`${row.date}-${row.dayName}-${row.exerciseName}-${row.setNumber}`}
+                      className="border-t"
+                    >
                       <td className="px-3 py-1.5 tabular-nums">{row.date}</td>
                       <td className="px-3 py-1.5">{row.dayName}</td>
                       <td className="px-3 py-1.5">{row.exerciseName}</td>
-                      <td className="px-3 py-1.5 tabular-nums">{row.setNumber}</td>
+                      <td className="px-3 py-1.5 tabular-nums">
+                        {row.setNumber}
+                      </td>
                       <td className="px-3 py-1.5 tabular-nums">{row.reps}</td>
-                      <td className="px-3 py-1.5 tabular-nums">{row.weightKg}</td>
+                      <td className="px-3 py-1.5 tabular-nums">
+                        {row.weightKg}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -266,9 +278,7 @@ export function ImportPage() {
               onClick={() => {
                 const result = importHistory(
                   mappedRows,
-                  parsed.kind === 'atj'
-                    ? parsed.planDays
-                    : undefined,
+                  parsed.kind === 'atj' ? parsed.planDays : undefined,
                 )
                 toast.success(
                   result.sessions > 0 ? 'History imported' : 'Program updated',

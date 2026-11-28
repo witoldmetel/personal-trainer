@@ -1,5 +1,5 @@
-import { useMemo } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
+import { useMemo } from 'react'
 import { Button } from '@/components/ui/button'
 import { useStore } from '@/lib/store'
 import type { LoggerRow } from '@/lib/types'

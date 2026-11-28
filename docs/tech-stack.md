@@ -1,7 +1,7 @@
 # Personal Trainer — Tech stack
 
 Status: Phase 1 scaffold (Vite SPA); destination is TanStack Start  
-Companion: [prd.md](./prd.md)
+Companion: [prd.md](./prd.md). Visual system: [design.md](./design.md).
 
 This is the decision record for how the product is built. It exists so later phases plug in without a rewrite.
 
@@ -13,23 +13,23 @@ This is the decision record for how the product is built. It exists so later pha
 
 ## 1. Decision table
 
-| Layer | Choice | Why |
-|---|---|---|
-| Package manager | **pnpm** | Lockfile is `pnpm-lock.yaml`. Do not use npm or yarn. |
-| App | **TanStack Start** (React + TypeScript) | Full-stack Vite framework: type-safe routing, SSR, server functions. Official Cloudflare path. |
-| Router | **TanStack Router** | File routes in the Vite SPA now; same convention Start uses. Typed `to` / `params`. |
-| Server state | **TanStack Query** | Cache, mutations, optimistic set logging |
-| Tables | **TanStack Table** | Spreadsheet-like session logger on desktop |
-| Forms | **TanStack Form** | Program / exercise editors with typed fields |
-| Charts | **TanStack Charts** (`@tanstack/charts`) | Same family as the rest of the UI; typed marks, no extra chart vendor |
-| UI primitives | **[shadcn/ui](https://ui.shadcn.com/)** + **Tailwind CSS** | Official registry; copy into `src/components/ui`. Style: radix-nova (`components.json`). |
-| Motion | **[Motion](https://motion.dev/)** (`motion/react`) | Page enter, list fade-up, `Reorder` for program exercise drag-and-drop. Honor `prefers-reduced-motion`. |
-| Dates | **[date-fns](https://date-fns.org/)** | Parse, format, compare, and week math. Stored values are ISO `yyyy-MM-dd`. |
-| Lint / format | **[Biome](https://biomejs.dev/)** | One tool for lint + format. Config: `biome.json`. No ESLint, Prettier, or oxlint. |
-| Backend | **Supabase** (Postgres + Auth + Row Level Security) | GitHub login and a real database in one free project |
-| Hosting | **Cloudflare Workers** | Official TanStack Start partner; free tier; not static Pages (Start needs a server) |
-| Excel | **SheetJS community (`xlsx`)** | Client-side import, no paid service |
-| AI (phase 4) | **BYOK** via a Start **server function** | Owner provides the key; it never ships to the browser or git |
+| Layer           | Choice                                                     | Why                                                                                                     |
+| --------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Package manager | **pnpm**                                                   | Lockfile is `pnpm-lock.yaml`. Do not use npm or yarn.                                                   |
+| App             | **TanStack Start** (React + TypeScript)                    | Full-stack Vite framework: type-safe routing, SSR, server functions. Official Cloudflare path.          |
+| Router          | **TanStack Router**                                        | File routes in the Vite SPA now; same convention Start uses. Typed `to` / `params`.                     |
+| Server state    | **TanStack Query**                                         | Cache, mutations, optimistic set logging                                                                |
+| Tables          | **TanStack Table**                                         | Spreadsheet-like session logger on desktop                                                              |
+| Forms           | **TanStack Form**                                          | Program / exercise editors with typed fields                                                            |
+| Charts          | **TanStack Charts** (`@tanstack/charts`)                   | Same family as the rest of the UI; typed marks, no extra chart vendor                                   |
+| UI primitives   | **[shadcn/ui](https://ui.shadcn.com/)** + **Tailwind CSS** | Official registry; copy into `src/components/ui`. Style: radix-nova (`components.json`).                |
+| Motion          | **[Motion](https://motion.dev/)** (`motion/react`)         | Page enter, list fade-up, `Reorder` for program exercise drag-and-drop. Honor `prefers-reduced-motion`. |
+| Dates           | **[date-fns](https://date-fns.org/)**                      | Parse, format, compare, and week math. Stored values are ISO `yyyy-MM-dd`.                              |
+| Lint / format   | **[Biome](https://biomejs.dev/)**                          | One tool for lint + format. Config: `biome.json`. No ESLint, Prettier, or oxlint.                       |
+| Backend         | **Supabase** (Postgres + Auth + Row Level Security)        | GitHub login and a real database in one free project                                                    |
+| Hosting         | **Cloudflare Workers**                                     | Official TanStack Start partner; free tier; not static Pages (Start needs a server)                     |
+| Excel           | **SheetJS community (`xlsx`)**                             | Client-side import, no paid service                                                                     |
+| AI (phase 4)    | **BYOK** via a Start **server function**                   | Owner provides the key; it never ships to the browser or git                                            |
 
 TanStack Start is stable. Use current `@tanstack/react-start` with matching `@tanstack/*` package versions.
 
@@ -48,15 +48,15 @@ flowchart TB
   SF --> Supabase
 ```
 
-| Library | Phase | Use |
-|---|---|---|
-| Start | 1 | App shell, Vite build, SSR of the authenticated layout, deploy target |
-| Router | 1 | Routes: dashboard, today, programs, history, charts, import (later: diet, settings) |
-| Query | 1 | Sessions, sets, programs; optimistic updates when logging a set |
-| Table | 1 | Dense set logger (one row per set, keyboard tab between cells) |
-| Form | 1 | Create/edit program days and exercises |
-| Charts | 1 (dashboard + `/charts`) | Volume, load, estimated 1RM — `defineChart` + React `Chart` |
-| Virtual | later, only if needed | Long history lists; do not add in v1 |
+| Library | Phase                     | Use                                                                                 |
+| ------- | ------------------------- | ----------------------------------------------------------------------------------- |
+| Start   | 1                         | App shell, Vite build, SSR of the authenticated layout, deploy target               |
+| Router  | 1                         | Routes: dashboard, today, programs, history, charts, import (later: diet, settings) |
+| Query   | 1                         | Sessions, sets, programs; optimistic updates when logging a set                     |
+| Table   | 1                         | Dense set logger (one row per set, keyboard tab between cells)                      |
+| Form    | 1                         | Create/edit program days and exercises                                              |
+| Charts  | 1 (dashboard + `/charts`) | Volume, load, estimated 1RM — `defineChart` + React `Chart`                         |
+| Virtual | later, only if needed     | Long history lists; do not add in v1                                                |
 
 Do not add Next.js, React Router, a second chart library, moment/dayjs/luxon, Framer Motion as a second package, or `@dnd-kit`. If a TanStack library covers the job, use it.
 
@@ -131,12 +131,12 @@ Schema is defined in [prd.md](./prd.md) §8. Implementation notes:
 
 Never commit secrets. Local `.env` for Vite/Start; Wrangler vars/secrets in production.
 
-| Variable | Where | Purpose |
-|---|---|---|
-| `VITE_SUPABASE_URL` | client | Supabase project URL |
-| `VITE_SUPABASE_ANON_KEY` | client | Supabase anonymous/public key |
-| `ALLOWED_GITHUB_USERNAME` | Supabase and/or Worker env | Owner allowlist |
-| `AI_API_KEY` (phase 4) | Worker **secret** only | BYOK; never `VITE_*` |
+| Variable                  | Where                      | Purpose                       |
+| ------------------------- | -------------------------- | ----------------------------- |
+| `VITE_SUPABASE_URL`       | client                     | Supabase project URL          |
+| `VITE_SUPABASE_ANON_KEY`  | client                     | Supabase anonymous/public key |
+| `ALLOWED_GITHUB_USERNAME` | Supabase and/or Worker env | Owner allowlist               |
+| `AI_API_KEY` (phase 4)    | Worker **secret** only     | BYOK; never `VITE_*`          |
 
 No service-role key in the client. If a one-off admin task needs it, use the Supabase dashboard or a local script that is not deployed.
 
@@ -161,12 +161,12 @@ Current app is a Vite SPA. GitHub Actions (`.github/workflows/pipeline.yml`) on 
 
 Repo secrets (Settings → Secrets and variables → Actions):
 
-| Secret | Where |
-|---|---|
-| `CLOUDFLARE_API_TOKEN` | Cloudflare profile → API Tokens. Template **Edit Cloudflare Workers**, or custom: Account → Cloudflare Pages → Edit |
-| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare dashboard → any domain/Workers overview (right sidebar) |
-| `VITE_SUPABASE_URL` | Same value as local `.env` |
-| `VITE_SUPABASE_ANON_KEY` | Same value as local `.env` (anon/publishable only) |
+| Secret                   | Where                                                                                                               |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `CLOUDFLARE_API_TOKEN`   | Cloudflare profile → API Tokens. Template **Edit Cloudflare Workers**, or custom: Account → Cloudflare Pages → Edit |
+| `CLOUDFLARE_ACCOUNT_ID`  | Cloudflare dashboard → any domain/Workers overview (right sidebar)                                                  |
+| `VITE_SUPABASE_URL`      | Same value as local `.env`                                                                                          |
+| `VITE_SUPABASE_ANON_KEY` | Same value as local `.env` (anon/publishable only)                                                                  |
 
 First production URL is `https://personal-trainer.<subdomain>.workers.dev`. Point Supabase Auth Site URL and the GitHub OAuth app homepage at that URL after the first deploy.
 
@@ -234,11 +234,11 @@ All of the above is on free tiers: Cloudflare Workers, Supabase Free, GitHub OAu
 
 No rewrite of programs, sessions, or sets.
 
-| Phase | Add | Do not change |
-|---|---|---|
-| **2 Visualizations** | More chart views under Start reading `session_sets` (dashboard/charts already exist in the SPA) | Logger UX, schema of sets (views/aggregates only) |
-| **3 Diet** | New tables (`foods`, `meals`, …) and Start routes | Workout tables |
-| **4 AI** | Settings field + Start **server function** holding the API key in a Worker secret | Key must never be committed or exposed as `VITE_*`; no project-paid model |
+| Phase                | Add                                                                                             | Do not change                                                             |
+| -------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| **2 Visualizations** | More chart views under Start reading `session_sets` (dashboard/charts already exist in the SPA) | Logger UX, schema of sets (views/aggregates only)                         |
+| **3 Diet**           | New tables (`foods`, `meals`, …) and Start routes                                               | Workout tables                                                            |
+| **4 AI**             | Settings field + Start **server function** holding the API key in a Worker secret               | Key must never be committed or exposed as `VITE_*`; no project-paid model |
 
 Charts and diet only **read** (or add adjacent tables to) the Phase 1 model. The AI assistant uses the same login and the owner’s key.
 
@@ -266,6 +266,7 @@ Current scaffold (Vite SPA + TanStack Router). `wrangler.jsonc` and `supabase/mi
 ```
 docs/prd.md
 docs/tech-stack.md
+docs/design.md
 .github/workflows/pipeline.yml
 wrangler.jsonc
 supabase/migrations/

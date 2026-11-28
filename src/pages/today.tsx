@@ -1,12 +1,11 @@
-import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { toast } from 'sonner'
 import { Check, Play, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { toast } from 'sonner'
 import { AppSelect } from '@/components/app-select'
 import { PageHeader } from '@/components/page-header'
 import { SetLogger } from '@/components/set-logger'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import {
   Dialog,
   DialogContent,
@@ -15,6 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
 import { formatDate, todayIso } from '@/lib/dates'
 import { activeProgram } from '@/lib/program'
 import { weekdayShort } from '@/lib/schedule'
@@ -137,7 +137,8 @@ export function TodayPage() {
               max={todayIso()}
               className="h-9 w-36 measured"
               onChange={(e) => {
-                if (e.target.value) updateSessionDate(session.id, e.target.value)
+                if (e.target.value)
+                  updateSessionDate(session.id, e.target.value)
               }}
             />
             {session.status === 'in_progress' ? (
@@ -147,7 +148,8 @@ export function TodayPage() {
                   if (!hasFilledSet) return
                   markSessionDone(session.id)
                   toast.success('Session saved', {
-                    description: 'It’s in History. You can still edit or remove it here.',
+                    description:
+                      'It’s in History. You can still edit or remove it here.',
                   })
                 }}
               >
@@ -173,8 +175,9 @@ export function TodayPage() {
           <DialogHeader>
             <DialogTitle>Delete this session?</DialogTitle>
             <DialogDescription>
-              Removes {formatDate(session.performedOn)}, {day?.name ?? 'Session'} and
-              its sets. You can start today’s session again.
+              Removes {formatDate(session.performedOn)},{' '}
+              {day?.name ?? 'Session'} and its sets. You can start today’s
+              session again.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

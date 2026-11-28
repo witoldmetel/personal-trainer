@@ -1,3 +1,4 @@
+import { isValid, parse } from 'date-fns'
 import * as XLSX from 'xlsx'
 import {
   addDaysIso,
@@ -7,7 +8,6 @@ import {
   isoDaysAgo,
   nextFreeIso,
 } from '@/lib/dates'
-import { isValid, parse } from 'date-fns'
 import type { ProgramPlanDay } from '@/lib/types'
 
 export const APP_FIELDS = [
@@ -55,7 +55,8 @@ export function planFromRows(rows: MappedSet[]): ProgramPlanDay[] {
       days.push(day)
     }
     const existing = day.exercises.find(
-      (exercise) => exercise.name.toLowerCase() === row.exerciseName.toLowerCase(),
+      (exercise) =>
+        exercise.name.toLowerCase() === row.exerciseName.toLowerCase(),
     )
     if (existing) {
       existing.targetSets = Math.max(existing.targetSets, row.setNumber)
@@ -95,9 +96,10 @@ export function parseNumber(value: unknown): number | null {
   if (!raw || /^nan$/i.test(raw) || raw.startsWith('#')) return null
   const text = raw.replace(/kg$/i, '')
   if (!/^-?\d+([.,]\d+)?$/.test(text)) return null
-  const normalized = text.includes(',') && !text.includes('.')
-    ? text.replace(',', '.')
-    : text.replace(/,/g, '')
+  const normalized =
+    text.includes(',') && !text.includes('.')
+      ? text.replace(',', '.')
+      : text.replace(/,/g, '')
   const n = Number(normalized)
   return Number.isFinite(n) ? n : null
 }
@@ -127,7 +129,8 @@ function parseGoalReps(value: unknown): number | null {
 
 function parseGoalKg(value: unknown): number | null {
   const text = cellText(value)
-  const match = text.match(/@\s*([\d.,]+)\s*kg/i) ?? text.match(/([\d.,]+)\s*kg/i)
+  const match =
+    text.match(/@\s*([\d.,]+)\s*kg/i) ?? text.match(/([\d.,]+)\s*kg/i)
   return match ? parseNumber(match[1]) : null
 }
 
@@ -377,13 +380,14 @@ function mapTallRows(
     const reps = iReps >= 0 ? parseWhole(row[iReps], 1, 100) : null
     const setNumber =
       iSet >= 0
-        ? parseSetLabel(cellText(row[iSet])) ?? parseWhole(row[iSet], 1, 30)
+        ? (parseSetLabel(cellText(row[iSet])) ?? parseWhole(row[iSet], 1, 30))
         : 1
     if (!exerciseName || reps == null || setNumber == null) return
     const date = iDate >= 0 ? parseDate(row[iDate]) : null
-    const dayName = iDay >= 0 && cellText(row[iDay]) ? cellText(row[iDay]) : defaultDay
+    const dayName =
+      iDay >= 0 && cellText(row[iDay]) ? cellText(row[iDay]) : defaultDay
     const weightRaw = iWt >= 0 ? cellText(row[iWt]) : ''
-    const weightKg = iWt >= 0 ? parseNumber(row[iWt]) ?? 0 : 0
+    const weightKg = iWt >= 0 ? (parseNumber(row[iWt]) ?? 0) : 0
     const dated = date != null
     out.push({
       date: date ?? '',
@@ -398,7 +402,10 @@ function mapTallRows(
   return out
 }
 
-export function parseWorkbook(fileName: string, data: ArrayBuffer): ParsedSpreadsheet {
+export function parseWorkbook(
+  fileName: string,
+  data: ArrayBuffer,
+): ParsedSpreadsheet {
   const workbook = XLSX.read(data, { type: 'array', cellDates: true })
   const warnings: string[] = []
   const atjSheets = workbook.SheetNames.filter((name) => {
@@ -426,7 +433,9 @@ export function parseWorkbook(fileName: string, data: ArrayBuffer): ParsedSpread
     const allRows = parsedSheets.flatMap((sheet) => sheet.sets)
     const planDays = parsedSheets.map((sheet) => sheet.plan)
     if (allRows.length === 0) {
-      warnings.push('Average To Jacked layout detected, but no set cells could be read.')
+      warnings.push(
+        'Average To Jacked layout detected, but no set cells could be read.',
+      )
     } else {
       warnings.push(
         'Average To Jacked: Day 1, Day 2, Day 3… of the same column are consecutive calendar days (one session per day). Each column is the next cycle.',
@@ -458,11 +467,18 @@ export function parseWorkbook(fileName: string, data: ArrayBuffer): ParsedSpread
     defval: '',
     raw: true,
   }) as unknown[][]
-  const headerRow = (grid[0] ?? []).map((c) => cellText(c) || `Column ${String(c)}`)
+  const headerRow = (grid[0] ?? []).map(
+    (c) => cellText(c) || `Column ${String(c)}`,
+  )
   const headers = headerRow.map((h, i) => h || `Column ${i + 1}`)
   const guessed: Partial<Record<AppField, string>> = {
     Date: guessHeader(headers, ['date', 'performed', 'day of']),
-    'Workout / split': guessHeader(headers, ['workout', 'split', 'day', 'routine']),
+    'Workout / split': guessHeader(headers, [
+      'workout',
+      'split',
+      'day',
+      'routine',
+    ]),
     Exercise: guessHeader(headers, ['exercise', 'lift', 'movement']),
     Set: guessHeader(headers, ['set']),
     Reps: guessHeader(headers, ['reps', 'rep']),
@@ -470,7 +486,9 @@ export function parseWorkbook(fileName: string, data: ArrayBuffer): ParsedSpread
   }
   const allRows = mapTallRows(headers, grid.slice(1), guessed, 'Day 1')
   if (allRows.length === 0) {
-    warnings.push('No set rows found. Use columns: date, day, exercise, set, reps, weight_kg.')
+    warnings.push(
+      'No set rows found. Use columns: date, day, exercise, set, reps, weight_kg.',
+    )
   }
   return {
     kind: 'tall',

@@ -1,15 +1,15 @@
-import { useId, useMemo } from 'react'
 import {
   barY,
   createChartScene,
   defineChart,
-  lineY,
   linearRegressionY,
+  lineY,
   renderChartSvg,
 } from '@tanstack/charts'
 import { scaleBand } from '@tanstack/charts/scales/band'
 import { scaleLinear } from '@tanstack/charts/scales/linear'
 import { scaleUtc } from '@tanstack/charts/scales/time'
+import { useId, useMemo } from 'react'
 import { dateIso, formatChartDate } from '@/lib/dates'
 
 const PRIMARY = 'var(--chart-1)'
@@ -31,13 +31,7 @@ function formatTickDate(value: Date) {
   return formatChartDate(dateIso(value))
 }
 
-function ChartFrame({
-  svg,
-  ariaLabel,
-}: {
-  svg: string
-  ariaLabel: string
-}) {
+function ChartFrame({ svg, ariaLabel }: { svg: string; ariaLabel: string }) {
   const fillId = `chart-fill-${useId().replace(/:/g, '')}`
   const painted = svg
     .replace(
@@ -52,6 +46,7 @@ function ChartFrame({
       role="img"
       aria-label={ariaLabel}
       className="chart-plot h-60 w-full overflow-hidden [&_svg]:h-full [&_svg]:w-full"
+      // biome-ignore lint/security/noDangerouslySetInnerHtml: TanStack Charts emits SVG markup
       dangerouslySetInnerHTML={{ __html: painted }}
     />
   )
@@ -80,13 +75,13 @@ export function TimeSeriesChart({
     const trend =
       showTrend && rows.length >= 3
         ? linearRegressionY(rows, {
-            x: 'date',
-            y: 'value',
-            stroke: TREND,
-            strokeWidth: 1.5,
-            strokeDasharray: '5 4',
-            ci: 0,
-          })
+          x: 'date',
+          y: 'value',
+          stroke: TREND,
+          strokeWidth: 1.5,
+          strokeDasharray: '5 4',
+          ci: 0,
+        })
         : null
     const definition = defineChart({
       marks: trend ? [trend, line] : [line],

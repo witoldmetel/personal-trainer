@@ -1,4 +1,4 @@
-import { Navigate, createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Navigate } from '@tanstack/react-router'
 import { LoginSkeleton } from '@/components/page-skeleton'
 import { useAuth } from '@/lib/auth'
 import { LandingPage } from '@/pages/landing'

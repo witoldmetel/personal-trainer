@@ -1,5 +1,5 @@
-import type { HTMLAttributes, ReactNode } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
+import type { HTMLAttributes, ReactNode } from 'react'
 
 export function FadeIn({
   children,

@@ -1,11 +1,7 @@
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 
-export type StatusLabel =
-  | 'In progress'
-  | 'Done'
-  | 'No session'
-  | 'Past session'
+export type StatusLabel = 'In progress' | 'Done' | 'No session' | 'Past session'
 
 export function sessionStatusLabel(
   status: 'in_progress' | 'done' | undefined,

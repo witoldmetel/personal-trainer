@@ -1,12 +1,12 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   createContext,
+  type ReactNode,
   useContext,
   useEffect,
   useMemo,
   useRef,
-  type ReactNode,
 } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { PageSkeleton } from '@/components/page-skeleton'
 import {
@@ -49,11 +49,7 @@ import {
   persistSets,
 } from '@/lib/gym'
 import { createId } from '@/lib/ids'
-import {
-  activeProgram,
-  joinSameAsGroup,
-  leaveSameAsGroup,
-} from '@/lib/program'
+import { activeProgram, joinSameAsGroup, leaveSameAsGroup } from '@/lib/program'
 import { previewWeekdayHistory } from '@/lib/schedule'
 import type {
   IsoWeekday,
@@ -91,10 +87,7 @@ type StoreApi = StoreState & {
   ) => Promise<void>
   addDay: (programId: string, name: string) => string
   renameDay: (dayId: string, name: string) => void
-  setDayWeekday: (
-    dayId: string,
-    weekday: IsoWeekday | null,
-  ) => Promise<void>
+  setDayWeekday: (dayId: string, weekday: IsoWeekday | null) => Promise<void>
   applyProgramWeekdays: (programId: string) => {
     updated: number
     skipped: number
@@ -192,7 +185,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
       for (const session of candidates) {
         const sets = state.sessionSets
-          .filter((set) => set.sessionId === session.id && set.exerciseId === exerciseId)
+          .filter(
+            (set) =>
+              set.sessionId === session.id && set.exerciseId === exerciseId,
+          )
           .sort((a, b) => a.setNumber - b.setNumber)
         const first = sets.find((set) => set.reps != null)
         if (first && first.reps != null) {
@@ -242,7 +238,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const usesWeight =
           pe?.usesWeight ??
           sessionSets.some(
-            (row) => row.exerciseId === set.exerciseId && (row.weightKg ?? 0) > 0,
+            (row) =>
+              row.exerciseId === set.exerciseId && (row.weightKg ?? 0) > 0,
           )
         return {
           setId: set.id,
@@ -329,9 +326,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setGym((s) => ({
           ...s,
           sessions: s.sessions.map((session) =>
-            session.id === sessionId
-              ? { ...session, performedOn }
-              : session,
+            session.id === sessionId ? { ...session, performedOn } : session,
           ),
         }))
         runPersist(() => persistSessionDate(sessionId, performedOn))
@@ -354,7 +349,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             const set = latest?.sessionSets.find((row) => row.id === setId)
             if (!set) return
             runPersist(() =>
-              persistSetPatch(setId, { reps: set.reps, weightKg: set.weightKg }),
+              persistSetPatch(setId, {
+                reps: set.reps,
+                weightKg: set.weightKg,
+              }),
             )
           }, 400),
         )
@@ -411,7 +409,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setGym((s) => ({
           ...s,
           sessions: s.sessions.filter((session) => session.id !== sessionId),
-          sessionSets: s.sessionSets.filter((set) => set.sessionId !== sessionId),
+          sessionSets: s.sessionSets.filter(
+            (set) => set.sessionId !== sessionId,
+          ),
         }))
         runPersist(() => persistRemoveSession(sessionId))
       },
@@ -446,14 +446,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           (program) => program.id !== programId,
         )
         const needActive =
-          remaining.length > 0 && remaining.every((program) => !program.isActive)
+          remaining.length > 0 &&
+          remaining.every((program) => !program.isActive)
         const programs = remaining.map((program, index) =>
           needActive ? { ...program, isActive: index === 0 } : program,
         )
         setGym((s) => ({
           ...s,
           programs,
-          programDays: s.programDays.filter((day) => day.programId !== programId),
+          programDays: s.programDays.filter(
+            (day) => day.programId !== programId,
+          ),
           programExercises: s.programExercises.filter(
             (pe) => !dayIds.includes(pe.programDayId),
           ),
@@ -532,8 +535,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
       addDay: (programId, name) => {
         const id = createId('day')
-        const sortOrder = state.programDays.filter((d) => d.programId === programId)
-          .length
+        const sortOrder = state.programDays.filter(
+          (d) => d.programId === programId,
+        ).length
         const day: ProgramDay = {
           id,
           programId,
@@ -576,7 +580,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         })
       },
       applyProgramWeekdays: (programId) => {
-        const days = state.programDays.filter((day) => day.programId === programId)
+        const days = state.programDays.filter(
+          (day) => day.programId === programId,
+        )
         const preview = previewWeekdayHistory(state.sessions, days)
         if (preview.changes.length === 0) {
           return { updated: 0, skipped: preview.skipped }
@@ -726,14 +732,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           direction === 'up' ? current.sortOrder - 1 : current.sortOrder + 1
         const other = state.programExercises.find(
           (pe) =>
-            pe.programDayId === current.programDayId && pe.sortOrder === swapOrder,
+            pe.programDayId === current.programDayId &&
+            pe.sortOrder === swapOrder,
         )
         if (!other) return
         setGym((s) => ({
           ...s,
           programExercises: s.programExercises.map((pe) => {
-            if (pe.id === current.id) return { ...pe, sortOrder: other.sortOrder }
-            if (pe.id === other.id) return { ...pe, sortOrder: current.sortOrder }
+            if (pe.id === current.id)
+              return { ...pe, sortOrder: other.sortOrder }
+            if (pe.id === other.id)
+              return { ...pe, sortOrder: current.sortOrder }
             return pe
           }),
         }))
@@ -886,7 +895,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           return days
         }
 
-        const applyPlan = (day: ProgramDay, plan: ProgramPlanDay['exercises']) => {
+        const applyPlan = (
+          day: ProgramDay,
+          plan: ProgramPlanDay['exercises'],
+        ) => {
           for (const [sortOrder, item] of plan.entries()) {
             const name = item.name.trim()
             if (!name) continue
@@ -900,7 +912,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             const usesWeight = item.usesWeight !== false
             if (existingPe) {
               existingPe.sortOrder = sortOrder
-              existingPe.targetSets = Math.max(existingPe.targetSets, targetSets)
+              existingPe.targetSets = Math.max(
+                existingPe.targetSets,
+                targetSets,
+              )
               existingPe.targetReps = targetReps
               existingPe.usesWeight = usesWeight
             } else {
@@ -950,7 +965,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           const day = ensureDay(group[0]?.dayName ?? dayKey)
           let session = sessions.find(
             (ses) =>
-              isSameIsoDay(ses.performedOn, date) && ses.programDayId === day.id,
+              isSameIsoDay(ses.performedOn, date) &&
+              ses.programDayId === day.id,
           )
           let created = false
           if (!session) {

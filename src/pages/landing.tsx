@@ -82,8 +82,8 @@ const SAMPLE_DAYS = [
 ]
 
 const SAMPLE_BARS = [
-  42, 70, 38, 55, 80, 44, 62, 30, 75, 58, 90, 48, 66, 40, 82, 51, 73, 35, 68, 88,
-  46, 60, 77, 52,
+  42, 70, 38, 55, 80, 44, 62, 30, 75, 58, 90, 48, 66, 40, 82, 51, 73, 35, 68,
+  88, 46, 60, 77, 52,
 ]
 
 const SAMPLE_MOVERS = [
@@ -227,7 +227,9 @@ function SampleLedger() {
                   </div>
                 </td>
               ) : null}
-              <td className="measured px-3 py-2 text-muted-foreground">{row.set}</td>
+              <td className="measured px-3 py-2 text-muted-foreground">
+                {row.set}
+              </td>
               <td className="px-2 py-1">
                 <input
                   readOnly
@@ -285,7 +287,9 @@ function LastTimePinned() {
         <tbody>
           {LAST_TIME_ROWS.map((row) => (
             <tr key={row.set} className={cn(row.filled && 'bg-ok-soft')}>
-              <td className="measured px-4 py-3 text-muted-foreground">{row.set}</td>
+              <td className="measured px-4 py-3 text-muted-foreground">
+                {row.set}
+              </td>
               <td className="measured px-4 py-3">{row.now}</td>
               <td className="measured whitespace-nowrap px-4 py-3 text-cool">
                 {row.last}
@@ -312,10 +316,7 @@ function SampleDashboard() {
               Pick a program day and start logging.
             </p>
           </div>
-          <span
-            className={buttonVariants({ size: 'sm' })}
-            aria-hidden="true"
-          >
+          <span className={buttonVariants({ size: 'sm' })} aria-hidden="true">
             Start session
           </span>
         </div>
@@ -347,10 +348,12 @@ function SampleDashboard() {
 
       <div className="grid gap-3 min-[40rem]:grid-cols-2">
         <div className="panel flex flex-col p-3">
-          <p className="text-xs font-medium">Session volume (kg), last 90 days</p>
+          <p className="text-xs font-medium">
+            Session volume (kg), last 90 days
+          </p>
           <ul className="mt-4 flex min-h-28 flex-1 items-end gap-0.5">
-            {SAMPLE_BARS.map((value, index) => (
-              <li key={index} className="flex h-full min-w-0 flex-1 items-end">
+            {SAMPLE_BARS.map((value) => (
+              <li key={value} className="flex h-full min-w-0 flex-1 items-end">
                 <div
                   className="w-full min-h-1 rounded-t-[2px]"
                   style={{
@@ -372,7 +375,9 @@ function SampleDashboard() {
           <table className="ledger">
             <thead>
               <tr className="border-b border-rule text-left">
-                <th className="field-label px-3 py-1.5 font-medium">Exercise</th>
+                <th className="field-label px-3 py-1.5 font-medium">
+                  Exercise
+                </th>
                 <th className="field-label px-2 py-1.5 font-medium">First</th>
                 <th className="field-label px-2 py-1.5 font-medium">Last</th>
                 <th className="field-label px-2 py-1.5 font-medium">Change</th>
@@ -451,8 +456,8 @@ export function LandingPage() {
             <div className="min-[60rem]:col-span-5 min-[60rem]:sticky min-[60rem]:top-24">
               <h2>Last time stays in the row</h2>
               <p className="mt-4 max-w-[36ch] text-muted-foreground">
-                Each lift shows the first filled set from the previous session, so
-                load can move up without opening History.
+                Each lift shows the first filled set from the previous session,
+                so load can move up without opening History.
               </p>
             </div>
             <figure
@@ -482,7 +487,9 @@ export function LandingPage() {
                     key={row.date}
                     className="flex min-h-11 items-center gap-4 px-4 py-2.5"
                   >
-                    <span className="measured w-44 text-sm font-medium">{row.date}</span>
+                    <span className="measured w-44 text-sm font-medium">
+                      {row.date}
+                    </span>
                     <span className="measured flex-1 text-sm text-muted-foreground">
                       {row.day}, {row.sets}
                     </span>
@@ -528,9 +535,7 @@ export function LandingPage() {
                   key={term}
                   className="grid gap-2 py-6 min-[60rem]:grid-cols-12 min-[60rem]:items-baseline"
                 >
-                  <dt className="font-medium min-[60rem]:col-span-4">
-                    {term}
-                  </dt>
+                  <dt className="font-medium min-[60rem]:col-span-4">{term}</dt>
                   <dd className="text-muted-foreground min-[60rem]:col-span-8">
                     {line}
                   </dd>

@@ -23,31 +23,46 @@ export class WeekdayMigrationError extends Error {
   }
 }
 
-export const WEEKDAYS: Array<{ value: IsoWeekday; label: string; short: string }> =
-  [
-    { value: 1, label: 'Monday', short: 'Mon' },
-    { value: 2, label: 'Tuesday', short: 'Tue' },
-    { value: 3, label: 'Wednesday', short: 'Wed' },
-    { value: 4, label: 'Thursday', short: 'Thu' },
-    { value: 5, label: 'Friday', short: 'Fri' },
-    { value: 6, label: 'Saturday', short: 'Sat' },
-    { value: 7, label: 'Sunday', short: 'Sun' },
-  ]
+export const WEEKDAYS: Array<{
+  value: IsoWeekday
+  label: string
+  short: string
+}> = [
+  { value: 1, label: 'Monday', short: 'Mon' },
+  { value: 2, label: 'Tuesday', short: 'Tue' },
+  { value: 3, label: 'Wednesday', short: 'Wed' },
+  { value: 4, label: 'Thursday', short: 'Thu' },
+  { value: 5, label: 'Friday', short: 'Fri' },
+  { value: 6, label: 'Saturday', short: 'Sat' },
+  { value: 7, label: 'Sunday', short: 'Sun' },
+]
 
 export function parseIsoWeekday(value: unknown): IsoWeekday | null {
   const n = typeof value === 'string' ? Number(value) : value
-  if (n === 1 || n === 2 || n === 3 || n === 4 || n === 5 || n === 6 || n === 7) {
+  if (
+    n === 1 ||
+    n === 2 ||
+    n === 3 ||
+    n === 4 ||
+    n === 5 ||
+    n === 6 ||
+    n === 7
+  ) {
     return n
   }
   return null
 }
 
-export function weekdayLabel(weekday: IsoWeekday | null | undefined): string | null {
+export function weekdayLabel(
+  weekday: IsoWeekday | null | undefined,
+): string | null {
   if (weekday == null) return null
   return WEEKDAYS.find((day) => day.value === weekday)?.label ?? null
 }
 
-export function weekdayShort(weekday: IsoWeekday | null | undefined): string | null {
+export function weekdayShort(
+  weekday: IsoWeekday | null | undefined,
+): string | null {
   if (weekday == null) return null
   return WEEKDAYS.find((day) => day.value === weekday)?.short ?? null
 }
@@ -121,11 +136,15 @@ export function spreadDuplicateDates(
   const planned = new Map<string, string>()
 
   function keepScore(session: Session): number {
-    if (session.status === 'in_progress' || session.id.startsWith('live_')) return 0
+    if (session.status === 'in_progress' || session.id.startsWith('live_'))
+      return 0
     const day = session.programDayId
       ? dayById.get(session.programDayId)
       : undefined
-    if (day?.weekday != null && isoWeekday(session.performedOn) === day.weekday) {
+    if (
+      day?.weekday != null &&
+      isoWeekday(session.performedOn) === day.weekday
+    ) {
       return 1
     }
     return 2
@@ -172,7 +191,8 @@ export function previewWeekdayHistory(
     sessions
       .filter(
         (session) =>
-          session.programDayId == null || !programDayIds.has(session.programDayId),
+          session.programDayId == null ||
+          !programDayIds.has(session.programDayId),
       )
       .map((session) => session.performedOn),
   )
@@ -189,16 +209,17 @@ export function previewWeekdayHistory(
   const newest = cycles[cycles.length - 1]
   const newestDate = [...newest].sort(sortSessions).at(-1)?.performedOn
   if (!newestDate) return { changes: [], skipped: 0 }
-  const monday0 = addDaysIso(
-    weekMonday(newestDate),
-    -7 * (cycles.length - 1),
-  )
+  const monday0 = addDaysIso(weekMonday(newestDate), -7 * (cycles.length - 1))
 
   for (let i = 0; i < cycles.length; i++) {
     const monday = addDaysIso(monday0, i * 7)
     const cycle = [...cycles[i]].sort((a, b) => {
-      const left = a.programDayId ? dayById.get(a.programDayId)?.sortOrder ?? 0 : 0
-      const right = b.programDayId ? dayById.get(b.programDayId)?.sortOrder ?? 0 : 0
+      const left = a.programDayId
+        ? (dayById.get(a.programDayId)?.sortOrder ?? 0)
+        : 0
+      const right = b.programDayId
+        ? (dayById.get(b.programDayId)?.sortOrder ?? 0)
+        : 0
       return left - right
     })
 

@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { toast } from 'sonner'
 import { ArrowLeft, Trash2 } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { toast } from 'sonner'
 import { AppSelect } from '@/components/app-select'
 import { FilterChip } from '@/components/filter-chip'
 import { MotionRow } from '@/components/motion-ui'
@@ -63,6 +63,12 @@ export function HistoryPage({ sessionId }: { sessionId?: string }) {
   const [dayIds, setDayIds] = useState<string[]>([])
   const [exerciseId, setExerciseId] = useState('all')
   const [page, setPage] = useState(1)
+  const filterKey = `${from}|${to}|${dayIds.join(',')}|${exerciseId}`
+  const [pageFilterKey, setPageFilterKey] = useState(filterKey)
+  if (pageFilterKey !== filterKey) {
+    setPageFilterKey(filterKey)
+    setPage(1)
+  }
 
   const earliest = sessions.reduce(
     (min, session) =>
@@ -86,7 +92,10 @@ export function HistoryPage({ sessionId }: { sessionId?: string }) {
     [programDays, program?.id],
   )
   const allowedDays = useMemo(
-    () => new Set(dayIds.length > 0 ? dayIds : programDayIds(program?.id, programDays)),
+    () =>
+      new Set(
+        dayIds.length > 0 ? dayIds : programDayIds(program?.id, programDays),
+      ),
     [dayIds, program?.id, programDays],
   )
 
@@ -103,7 +112,9 @@ export function HistoryPage({ sessionId }: { sessionId?: string }) {
   )
 
   const filtered = useMemo(() => {
-    const sessionsById = new Map(sessions.map((session) => [session.id, session]))
+    const sessionsById = new Map(
+      sessions.map((session) => [session.id, session]),
+    )
     const exerciseSessionIds =
       exerciseId === 'all'
         ? null
@@ -124,7 +135,11 @@ export function HistoryPage({ sessionId }: { sessionId?: string }) {
           )
     return [...sessions]
       .filter((session) => {
-        if (!sessionSets.some((set) => set.sessionId === session.id && isFilledSet(set))) {
+        if (
+          !sessionSets.some(
+            (set) => set.sessionId === session.id && isFilledSet(set),
+          )
+        ) {
           return false
         }
         if (!isIsoInRange(session.performedOn, from, to)) return false
@@ -156,10 +171,6 @@ export function HistoryPage({ sessionId }: { sessionId?: string }) {
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
   const safePage = Math.min(page, pageCount)
   const paged = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
-
-  useEffect(() => {
-    setPage(1)
-  }, [from, to, dayIds, exerciseId])
 
   function toggleDay(id: string) {
     setDayIds((current) =>
@@ -197,7 +208,11 @@ export function HistoryPage({ sessionId }: { sessionId?: string }) {
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => setPending(null)}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setPending(null)}
+          >
             Cancel
           </Button>
           <Button type="button" variant="destructive" onClick={confirmDelete}>
@@ -469,7 +484,8 @@ function HistoryDetail({
               max={todayIso()}
               className="h-9 w-36 measured"
               onChange={(e) => {
-                if (e.target.value) updateSessionDate(session.id, e.target.value)
+                if (e.target.value)
+                  updateSessionDate(session.id, e.target.value)
               }}
             />
             <Button

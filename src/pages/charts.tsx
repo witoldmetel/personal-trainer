@@ -5,7 +5,6 @@ import { PageHeader } from '@/components/page-header'
 import { CategoryBarChart, TimeSeriesChart } from '@/components/progress-charts'
 import {
   ChangeCell,
-  changeLabel,
   ChartCard,
   describePoint,
   SummaryCard,
@@ -15,8 +14,8 @@ import {
 import { Input } from '@/components/ui/input'
 import { compareIso, isoDaysAgo, todayIso } from '@/lib/dates'
 import { activeProgram, uniqueStatsExercises } from '@/lib/program'
+import { buildProgressView, type DashboardFilters, formatKg } from '@/lib/stats'
 import { useStore } from '@/lib/store'
-import { buildProgressView, formatKg, type DashboardFilters } from '@/lib/stats'
 
 type RangePreset = '30' | '90' | 'all' | 'custom'
 
@@ -70,13 +69,16 @@ export function ChartsPage() {
     [program?.id, programDays, programExercises, exercises, dayIds],
   )
 
-  const filters: DashboardFilters = {
-    from,
-    to,
-    dayIds,
-    exerciseId,
-    programId: program?.id,
-  }
+  const filters = useMemo<DashboardFilters>(
+    () => ({
+      from,
+      to,
+      dayIds,
+      exerciseId,
+      programId: program?.id,
+    }),
+    [from, to, dayIds, exerciseId, program?.id],
+  )
 
   const view = useMemo(
     () =>
@@ -88,21 +90,12 @@ export function ChartsPage() {
         programExercises,
         filters,
       }),
-    [
-      sessions,
-      sessionSets,
-      exercises,
-      programDays,
-      programExercises,
-      from,
-      to,
-      dayIds,
-      exerciseId,
-      program?.id,
-    ],
+    [sessions, sessionSets, exercises, programDays, programExercises, filters],
   )
 
-  const selectedExercise = exerciseOptions.find((item) => item.id === exerciseId)
+  const selectedExercise = exerciseOptions.find(
+    (item) => item.id === exerciseId,
+  )
   const selectedMover = view.movers.find((row) => row.exerciseId === exerciseId)
   const usesLoad = view.points.some((p) => p.bestWeightKg > 0)
   const loadRows = view.points.map((p) => ({
@@ -115,7 +108,7 @@ export function ChartsPage() {
     dateIso: p.dateIso,
     value: Math.round(p.e1rm * 10) / 10,
   }))
-  const exerciseVolumeRows = (
+  const exerciseVolumeRows =
     usesLoad || exerciseId === 'all'
       ? view.volumeSeries.map((p) => ({
           label: p.dateLabel,
@@ -125,7 +118,6 @@ export function ChartsPage() {
           label: p.dateLabel,
           value: p.totalReps,
         }))
-  )
   const dayVolumeRows = view.dayVolume.map((p) => ({
     label: p.dayName,
     value: Math.round(p.volume),
@@ -366,7 +358,9 @@ export function ChartsPage() {
             <table className="ledger min-w-[640px]">
               <thead>
                 <tr className="border-b border-rule text-left">
-                  <th className="field-label px-4 py-2 font-medium">Exercise</th>
+                  <th className="field-label px-4 py-2 font-medium">
+                    Exercise
+                  </th>
                   <th className="field-label px-3 py-2 font-medium">First</th>
                   <th className="field-label px-3 py-2 font-medium">Last</th>
                   <th className="field-label px-3 py-2 font-medium">Change</th>

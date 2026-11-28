@@ -1,4 +1,9 @@
-import type { Exercise, Program, ProgramDay, ProgramExercise } from '@/lib/types'
+import type {
+  Exercise,
+  Program,
+  ProgramDay,
+  ProgramExercise,
+} from '@/lib/types'
 
 export const PROGRAM_SETTINGS_SQL = `alter table public.programs
   add column if not exists is_active boolean not null default false;
@@ -13,9 +18,7 @@ notify pgrst, 'reload schema';`
 
 export class ProgramSettingsMigrationError extends Error {
   constructor() {
-    super(
-      'Run the program settings migration in Supabase, then try again.',
-    )
+    super('Run the program settings migration in Supabase, then try again.')
     this.name = 'ProgramSettingsMigrationError'
   }
 }
@@ -32,10 +35,7 @@ export function programDayIds(
   return days.filter((day) => day.programId === programId).map((day) => day.id)
 }
 
-export function canonicalPeId(
-  rows: ProgramExercise[],
-  peId: string,
-): string {
+export function canonicalPeId(rows: ProgramExercise[], peId: string): string {
   const byId = new Map(rows.map((row) => [row.id, row] as const))
   const seen = new Set<string>()
   let current = peId

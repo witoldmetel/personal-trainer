@@ -5,7 +5,7 @@ Status: Phase 1 in use (Vite SPA + Supabase); destination TanStack Start
 Language: English  
 Audience: single user (the owner)
 
-This document defines what to build and in what order. Stack choices live in [tech-stack.md](./tech-stack.md).
+This document defines what to build and in what order. Stack choices live in [tech-stack.md](./tech-stack.md). The locked visual system lives in [design.md](./design.md).
 
 ---
 
@@ -46,30 +46,30 @@ v1 is not:
 
 ## 4. User
 
-| Attribute | Decision |
-|---|---|
-| Who | Only the owner |
-| Where | Home gym |
-| When | In real time while training |
-| Primary device | Desktop |
-| Secondary device | Phone (same account, same data) |
-| Training style | Fixed program (progress load on known exercises) |
-| Language | English |
-| Cost constraint | Pay nothing |
+| Attribute        | Decision                                         |
+| ---------------- | ------------------------------------------------ |
+| Who              | Only the owner                                   |
+| Where            | Home gym                                         |
+| When             | In real time while training                      |
+| Primary device   | Desktop                                          |
+| Secondary device | Phone (same account, same data)                  |
+| Training style   | Fixed program (progress load on known exercises) |
+| Language         | English                                          |
+| Cost constraint  | Pay nothing                                      |
 
 There are no other roles in v1. Auth is allowlisted to one GitHub account so a public URL is not an open signup.
 
 ## 5. Product decisions
 
-| Topic | Decision |
-|---|---|
-| Product type | Responsive web app, desktop-first |
-| Access | Hosted website + GitHub login |
-| Sync | Same data on desktop and phone via the hosted backend |
-| Units | Kilograms by default (lb can be added later) |
-| v1 tracking | Date, program/split, exercise, sets, reps, weight |
-| History | Must import the current Excel file |
-| Charts / diet / AI | Roadmap only (phases 2–4) |
+| Topic              | Decision                                              |
+| ------------------ | ----------------------------------------------------- |
+| Product type       | Responsive web app, desktop-first                     |
+| Access             | Hosted website + GitHub login                         |
+| Sync               | Same data on desktop and phone via the hosted backend |
+| Units              | Kilograms by default (lb can be added later)          |
+| v1 tracking        | Date, program/split, exercise, sets, reps, weight     |
+| History            | Must import the current Excel file                    |
+| Charts / diet / AI | Roadmap only (phases 2–4)                             |
 
 ## 6. What v1 is
 
@@ -129,15 +129,15 @@ flowchart LR
 
 Units are stored as **kg**. This stays close to a spreadsheet so import is a column mapping, not a new way of training.
 
-| Table | Purpose | Key fields |
-|---|---|---|
-| `profiles` | Owner row tied to GitHub auth | `id` (auth user), `github_username` |
-| `programs` | A named plan | `id`, `user_id`, `name` (e.g. “PPL 6-day”) |
-| `program_days` | Split day inside a program | `id`, `program_id`, `name` (e.g. “Day 1”), `sort_order`, `weekday` (optional ISO 1–7, Monday–Sunday) |
-| `exercises` | Canonical exercise names | `id`, `user_id`, `name`, `muscle_group` (optional) |
-| `program_exercises` | Exercise on a day | `id`, `program_day_id`, `exercise_id`, `sort_order`, `target_sets`, `target_reps`, `uses_weight` |
-| `sessions` | One workout | `id`, `user_id`, `program_day_id` (nullable for imported leftovers), `performed_on` (date), `status` (`in_progress` / `done`) |
-| `session_sets` | One set | `id`, `session_id`, `exercise_id`, `set_number`, `reps`, `weight_kg`, `note` (optional, unused in UI for v1 except import leftovers) |
+| Table               | Purpose                       | Key fields                                                                                                                           |
+| ------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `profiles`          | Owner row tied to GitHub auth | `id` (auth user), `github_username`                                                                                                  |
+| `programs`          | A named plan                  | `id`, `user_id`, `name` (e.g. “PPL 6-day”)                                                                                           |
+| `program_days`      | Split day inside a program    | `id`, `program_id`, `name` (e.g. “Day 1”), `sort_order`, `weekday` (optional ISO 1–7, Monday–Sunday)                                 |
+| `exercises`         | Canonical exercise names      | `id`, `user_id`, `name`, `muscle_group` (optional)                                                                                   |
+| `program_exercises` | Exercise on a day             | `id`, `program_day_id`, `exercise_id`, `sort_order`, `target_sets`, `target_reps`, `uses_weight`                                     |
+| `sessions`          | One workout                   | `id`, `user_id`, `program_day_id` (nullable for imported leftovers), `performed_on` (date), `status` (`in_progress` / `done`)        |
+| `session_sets`      | One set                       | `id`, `session_id`, `exercise_id`, `set_number`, `reps`, `weight_kg`, `note` (optional, unused in UI for v1 except import leftovers) |
 
 Rules:
 
@@ -166,14 +166,14 @@ v1 **must** import the existing spreadsheet so history is not abandoned. Two lay
 
 ### Tall log
 
-| Spreadsheet column | Maps to |
-|---|---|
-| Date | `sessions.performed_on` |
-| Workout / split / day | `program_days.name` (create program + days as needed) |
-| Exercise | `exercises.name` (match case-insensitive; create if missing) |
-| Set | `session_sets.set_number` |
-| Reps | `session_sets.reps` |
-| Weight | `session_sets.weight_kg` |
+| Spreadsheet column    | Maps to                                                      |
+| --------------------- | ------------------------------------------------------------ |
+| Date                  | `sessions.performed_on`                                      |
+| Workout / split / day | `program_days.name` (create program + days as needed)        |
+| Exercise              | `exercises.name` (match case-insensitive; create if missing) |
+| Set                   | `session_sets.set_number`                                    |
+| Reps                  | `session_sets.reps`                                          |
+| Weight                | `session_sets.weight_kg`                                     |
 
 ### Average To Jacked (wide)
 
@@ -213,17 +213,17 @@ English only. No empty-state jokes; empty states say what to do next (create a p
 
 ## 11. Non-functional requirements
 
-| Requirement | Target |
-|---|---|
-| Cost | $0 — free tiers only; no paid APIs in v1 |
-| Availability | Online-only is acceptable |
-| Auth | GitHub OAuth, allowlist of one username |
-| Authorization | Row Level Security: only the owner’s `user_id` |
-| Locale | English UI and docs |
-| Units | kg stored and displayed |
-| Privacy | Personal training data; public URL must not leak sessions |
-| Performance | Logging a set should feel instant (local optimistic update is fine) |
-| Backup | Postgres is the store; export (JSON/CSV) is a later nice-to-have, not v1 |
+| Requirement   | Target                                                                   |
+| ------------- | ------------------------------------------------------------------------ |
+| Cost          | $0 — free tiers only; no paid APIs in v1                                 |
+| Availability  | Online-only is acceptable                                                |
+| Auth          | GitHub OAuth, allowlist of one username                                  |
+| Authorization | Row Level Security: only the owner’s `user_id`                           |
+| Locale        | English UI and docs                                                      |
+| Units         | kg stored and displayed                                                  |
+| Privacy       | Personal training data; public URL must not leak sessions                |
+| Performance   | Logging a set should feel instant (local optimistic update is fine)      |
+| Backup        | Postgres is the store; export (JSON/CSV) is a later nice-to-have, not v1 |
 
 ## 12. Roadmap
 

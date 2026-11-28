@@ -1,12 +1,12 @@
+import type { Session } from '@supabase/supabase-js'
 import {
   createContext,
+  type ReactNode,
   useContext,
   useEffect,
   useMemo,
   useState,
-  type ReactNode,
 } from 'react'
-import type { Session } from '@supabase/supabase-js'
 import { ensureProfile } from '@/lib/gym'
 import { supabase } from '@/lib/supabase'
 
@@ -16,16 +16,23 @@ const ALLOWED = (
 
 function githubUsername(session: Session): string | null {
   const meta = session.user.user_metadata
-  if (typeof meta.user_name === 'string' && meta.user_name) return meta.user_name
+  if (typeof meta.user_name === 'string' && meta.user_name)
+    return meta.user_name
   if (typeof meta.preferred_username === 'string' && meta.preferred_username) {
     return meta.preferred_username
   }
-  const identity = session.user.identities?.find((item) => item.provider === 'github')
+  const identity = session.user.identities?.find(
+    (item) => item.provider === 'github',
+  )
   const data = identity?.identity_data
   if (data && typeof data.user_name === 'string' && data.user_name) {
     return data.user_name
   }
-  if (data && typeof data.preferred_username === 'string' && data.preferred_username) {
+  if (
+    data &&
+    typeof data.preferred_username === 'string' &&
+    data.preferred_username
+  ) {
     return data.preferred_username
   }
   return null

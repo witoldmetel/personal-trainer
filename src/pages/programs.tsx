@@ -1,4 +1,3 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
 import { useForm } from '@tanstack/react-form'
 import {
   ArrowDown,
@@ -10,9 +9,13 @@ import {
   Trash2,
 } from 'lucide-react'
 import { Reorder, useDragControls, useReducedMotion } from 'motion/react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { FadeIn, MotionRow } from '@/components/motion-ui'
+import { PageHeader } from '@/components/page-header'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import {
   Dialog,
   DialogContent,
@@ -21,7 +24,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -31,30 +33,25 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Badge } from '@/components/ui/badge'
-import { PageHeader } from '@/components/page-header'
+import { buildProgramExport, downloadProgramExport } from '@/lib/export-file'
 import {
-  PROGRAM_SETTINGS_SQL,
-  ProgramSettingsMigrationError,
   activeProgram,
   canonicalPeId,
+  PROGRAM_SETTINGS_SQL,
+  ProgramSettingsMigrationError,
   peSlotLabel,
   programExercisesFor,
   sameAsGroup,
 } from '@/lib/program'
 import {
-  WEEKDAYS,
-  WEEKDAY_MIGRATION_SQL,
-  WeekdayMigrationError,
   parseIsoWeekday,
   previewWeekdayHistory,
+  WEEKDAY_MIGRATION_SQL,
+  WEEKDAYS,
+  WeekdayMigrationError,
   weekdayLabel,
   weekdayShort,
 } from '@/lib/schedule'
-import {
-  buildProgramExport,
-  downloadProgramExport,
-} from '@/lib/export-file'
 import { useStore } from '@/lib/store'
 import type { Exercise, ProgramDay, ProgramExercise } from '@/lib/types'
 import { cn } from '@/lib/utils'
@@ -71,14 +68,14 @@ type DialogKind =
   | { type: 'edit-day'; id: string; name: string }
   | { type: 'exercise' }
   | {
-    type: 'rename'
-    exerciseId: string
-    name: string
-    peId: string
-    sets: number
-    reps: number
-    usesWeight: boolean
-  }
+      type: 'rename'
+      exerciseId: string
+      name: string
+      peId: string
+      sets: number
+      reps: number
+      usesWeight: boolean
+    }
 
 type ConfirmKind =
   | { type: 'program'; id: string; name: string }
@@ -266,16 +263,14 @@ export function ProgramsPage() {
                       days
                     </div>
                   </div>
-                  <div
-                    className="flex items-center gap-0.5 text-muted-foreground"
-                    onClick={(e) => e.stopPropagation()}
-                  >
+                  <div className="flex items-center gap-0.5 text-muted-foreground">
                     {!program.isActive && programs.length > 1 ? (
                       <Button
                         size="sm"
                         variant="ghost"
                         className="h-7 px-2 text-primary"
-                        onClick={() => {
+                        onClick={(event) => {
+                          event.stopPropagation()
                           void setActiveProgram(program.id).catch(
                             handleProgramSettingsError,
                           )
@@ -288,13 +283,14 @@ export function ProgramsPage() {
                       size="icon"
                       variant="ghost"
                       className={editIconClass}
-                      onClick={() =>
+                      onClick={(event) => {
+                        event.stopPropagation()
                         setDialog({
                           type: 'edit-program',
                           id: program.id,
                           name: program.name,
                         })
-                      }
+                      }}
                     >
                       <Pencil className="size-3.5" />
                     </Button>
@@ -302,13 +298,14 @@ export function ProgramsPage() {
                       size="icon"
                       variant="ghost"
                       className={deleteIconClass}
-                      onClick={() =>
+                      onClick={(event) => {
+                        event.stopPropagation()
                         setConfirm({
                           type: 'program',
                           id: program.id,
                           name: program.name,
                         })
-                      }
+                      }}
                     >
                       <Trash2 className="size-3.5" />
                     </Button>
@@ -371,21 +368,19 @@ export function ProgramsPage() {
                         lifts
                       </span>
                     </div>
-                    <div
-                      className="flex items-center gap-0.5 text-muted-foreground"
-                      onClick={(e) => e.stopPropagation()}
-                    >
+                    <div className="flex items-center gap-0.5 text-muted-foreground">
                       <Button
                         size="icon"
                         variant="ghost"
                         className={editIconClass}
-                        onClick={() =>
+                        onClick={(event) => {
+                          event.stopPropagation()
                           setDialog({
                             type: 'edit-day',
                             id: day.id,
                             name: day.name,
                           })
-                        }
+                        }}
                       >
                         <Pencil className="size-3.5" />
                       </Button>
@@ -393,13 +388,14 @@ export function ProgramsPage() {
                         size="icon"
                         variant="ghost"
                         className={deleteIconClass}
-                        onClick={() =>
+                        onClick={(event) => {
+                          event.stopPropagation()
                           setConfirm({
                             type: 'day',
                             id: day.id,
                             name: day.name,
                           })
-                        }
+                        }}
                       >
                         <Trash2 className="size-3.5" />
                       </Button>
@@ -473,43 +469,47 @@ export function ProgramsPage() {
 
       {programs.length > 0 && days.length > 0 ? (
         <FadeIn className="mt-4">
-        <section className="panel">
-          <div className="border-b border-rule px-4 py-2.5">
-            <span className="field-label">Weekdays</span>
-            {selectedProgram ? (
-              <span className="ml-2 text-xs font-normal text-muted-foreground">
-                {selectedProgram.name}
-              </span>
-            ) : null}
-          </div>
-          <div className="grid gap-3 p-4 sm:grid-cols-2">
-            <p className="text-sm text-muted-foreground sm:col-span-2">
-              If you always train a program day on the same weekday, set it here.
-              Leave the rest unset. History dates stay as they are until you
-              apply.
-            </p>
-            {days.map((day) => {
-              const taken = new Set(
-                days
-                  .filter((other) => other.id !== day.id && other.weekday != null)
-                  .map((other) => other.weekday),
-              )
-              return (
-                <div
-                  key={day.id}
-                  className="flex items-center justify-between gap-3"
-                >
-                  <Label
-                    htmlFor={`weekday-${day.id}`}
-                    className="min-w-0 truncate font-medium"
+          <section className="panel">
+            <div className="border-b border-rule px-4 py-2.5">
+              <span className="field-label">Weekdays</span>
+              {selectedProgram ? (
+                <span className="ml-2 text-xs font-normal text-muted-foreground">
+                  {selectedProgram.name}
+                </span>
+              ) : null}
+            </div>
+            <div className="grid gap-3 p-4 sm:grid-cols-2">
+              <p className="text-sm text-muted-foreground sm:col-span-2">
+                If you always train a program day on the same weekday, set it
+                here. Leave the rest unset. History dates stay as they are until
+                you apply.
+              </p>
+              {days.map((day) => {
+                const taken = new Set(
+                  days
+                    .filter(
+                      (other) => other.id !== day.id && other.weekday != null,
+                    )
+                    .map((other) => other.weekday),
+                )
+                return (
+                  <div
+                    key={day.id}
+                    className="flex items-center justify-between gap-3"
                   >
-                    {day.name}
-                  </Label>
-                  <Select
-                    value={day.weekday == null ? 'none' : String(day.weekday)}
-                    onValueChange={(value) => {
-                      void setDayWeekday(day.id, parseIsoWeekday(value)).catch(
-                        (error) => {
+                    <Label
+                      htmlFor={`weekday-${day.id}`}
+                      className="min-w-0 truncate font-medium"
+                    >
+                      {day.name}
+                    </Label>
+                    <Select
+                      value={day.weekday == null ? 'none' : String(day.weekday)}
+                      onValueChange={(value) => {
+                        void setDayWeekday(
+                          day.id,
+                          parseIsoWeekday(value),
+                        ).catch((error) => {
                           if (error instanceof WeekdayMigrationError) {
                             setMigrationOpen(true)
                             return
@@ -520,51 +520,50 @@ export function ProgramsPage() {
                                 ? error.message
                                 : 'Try again.',
                           })
-                        },
-                      )
-                    }}
-                  >
-                    <SelectTrigger
-                      id={`weekday-${day.id}`}
-                      size="sm"
-                      className="w-40"
+                        })
+                      }}
                     >
-                      <SelectValue placeholder="Not set" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="none">Not set</SelectItem>
-                      {WEEKDAYS.map((weekday) => (
-                        <SelectItem
-                          key={weekday.value}
-                          value={String(weekday.value)}
-                          disabled={taken.has(weekday.value)}
-                        >
-                          {weekday.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              )
-            })}
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3">
-            <p className="max-w-xl text-xs text-muted-foreground">
-              Apply puts each cycle in its own week: assigned days on those
-              weekdays, the rest on the remaining days. One session per calendar
-              day.
-            </p>
-            <Button
-              size="sm"
-              disabled={weekdayPreview.changes.length === 0}
-              onClick={() => setApplyOpen(true)}
-            >
-              {weekdayPreview.changes.length > 0
-                ? `Update ${weekdayPreview.changes.length} history sessions`
-                : 'Update history'}
-            </Button>
-          </div>
-        </section>
+                      <SelectTrigger
+                        id={`weekday-${day.id}`}
+                        size="sm"
+                        className="w-40"
+                      >
+                        <SelectValue placeholder="Not set" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none">Not set</SelectItem>
+                        {WEEKDAYS.map((weekday) => (
+                          <SelectItem
+                            key={weekday.value}
+                            value={String(weekday.value)}
+                            disabled={taken.has(weekday.value)}
+                          >
+                            {weekday.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )
+              })}
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3">
+              <p className="max-w-xl text-xs text-muted-foreground">
+                Apply puts each cycle in its own week: assigned days on those
+                weekdays, the rest on the remaining days. One session per
+                calendar day.
+              </p>
+              <Button
+                size="sm"
+                disabled={weekdayPreview.changes.length === 0}
+                onClick={() => setApplyOpen(true)}
+              >
+                {weekdayPreview.changes.length > 0
+                  ? `Update ${weekdayPreview.changes.length} history sessions`
+                  : 'Update history'}
+              </Button>
+            </div>
+          </section>
         </FadeIn>
       ) : null}
 
@@ -605,7 +604,9 @@ export function ProgramsPage() {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>
-              {confirm?.type === 'program' ? 'Delete this program?' : 'Delete this day?'}
+              {confirm?.type === 'program'
+                ? 'Delete this program?'
+                : 'Delete this day?'}
             </DialogTitle>
             <DialogDescription>
               {confirm?.type === 'program'
@@ -616,7 +617,11 @@ export function ProgramsPage() {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setConfirm(null)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setConfirm(null)}
+            >
               Cancel
             </Button>
             <Button
@@ -652,8 +657,8 @@ export function ProgramsPage() {
           <DialogHeader>
             <DialogTitle>Add the weekday column</DialogTitle>
             <DialogDescription>
-              Paste this in the Supabase SQL Editor, run it, then set the weekday
-              again.
+              Paste this in the Supabase SQL Editor, run it, then set the
+              weekday again.
             </DialogDescription>
           </DialogHeader>
           <pre className="max-h-48 overflow-auto rounded-md border bg-muted px-3 py-2 text-xs">
@@ -1039,8 +1044,8 @@ function EditorDialog({
     defaultValues: {
       name:
         dialog?.type === 'rename' ||
-          dialog?.type === 'edit-program' ||
-          dialog?.type === 'edit-day'
+        dialog?.type === 'edit-program' ||
+        dialog?.type === 'edit-day'
           ? dialog.name
           : '',
       targetSets: dialog?.type === 'rename' ? dialog.sets : 3,

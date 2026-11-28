@@ -1,4 +1,9 @@
-import { compareIso, formatChartDate, isIsoInRange, parseIsoDate } from '@/lib/dates'
+import {
+  compareIso,
+  formatChartDate,
+  isIsoInRange,
+  parseIsoDate,
+} from '@/lib/dates'
 import {
   canonicalPeId,
   peLabel,
@@ -120,13 +125,17 @@ export function exerciseSessionPoints(input: {
 
   const points: ExerciseSessionPoint[] = []
   for (const session of matching) {
-    const byKey = new Map<string, { pe: ProgramExercise | null; sets: SessionSet[] }>()
+    const byKey = new Map<
+      string,
+      { pe: ProgramExercise | null; sets: SessionSet[] }
+    >()
     for (const set of sessionSets) {
       if (set.sessionId !== session.id) continue
       if (set.reps == null || set.reps <= 0) continue
       const pe =
         session.programDayId != null
-          ? (peByDayExercise.get(`${session.programDayId}:${set.exerciseId}`) ?? null)
+          ? (peByDayExercise.get(`${session.programDayId}:${set.exerciseId}`) ??
+            null)
           : null
       const statsKey = pe ? canonicalPeId(scopedPes, pe.id) : set.exerciseId
       if (filters.exerciseId !== 'all' && statsKey !== filters.exerciseId) {
@@ -154,7 +163,10 @@ export function exerciseSessionPoints(input: {
           const estimate = epley1rm(weightKg, reps)
           if (estimate > e1rm) e1rm = estimate
         }
-        if (weightKg > bestWeightKg || (weightKg === bestWeightKg && reps > bestReps)) {
+        if (
+          weightKg > bestWeightKg ||
+          (weightKg === bestWeightKg && reps > bestReps)
+        ) {
           bestWeightKg = weightKg
           bestReps = reps
         }
@@ -206,7 +218,10 @@ export function volumeBySession(points: ExerciseSessionPoint[]): VolumePoint[] {
 export function volumeByDay(points: ExerciseSessionPoint[]): DayVolume[] {
   const byDay = new Map<string, number>()
   for (const point of points) {
-    byDay.set(point.programDayName, (byDay.get(point.programDayName) ?? 0) + point.volume)
+    byDay.set(
+      point.programDayName,
+      (byDay.get(point.programDayName) ?? 0) + point.volume,
+    )
   }
   return [...byDay.entries()]
     .map(([dayName, volume]) => ({ dayName, volume }))
@@ -224,7 +239,8 @@ export function progressRows(points: ExerciseSessionPoint[]): ProgressRow[] {
   for (const group of byExercise.values()) {
     const ordered = [...group].sort((a, b) => compareIso(a.dateIso, b.dateIso))
     const weighted = ordered.filter((point) => point.bestWeightKg > 0)
-    const metric: ProgressRow['metric'] = weighted.length >= 2 ? 'weight' : 'reps'
+    const metric: ProgressRow['metric'] =
+      weighted.length >= 2 ? 'weight' : 'reps'
     const series = metric === 'weight' ? weighted : ordered
     const first = series[0]
     const last = series[series.length - 1]

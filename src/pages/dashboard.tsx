@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { toast } from 'sonner'
 import { ChartLine, History, LayoutList, Pencil, Upload } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { toast } from 'sonner'
+import { PageHeader } from '@/components/page-header'
 import { CategoryBarChart } from '@/components/progress-charts'
 import {
   ChangeCell,
@@ -10,7 +11,6 @@ import {
   SummaryCard,
   TrendBadge,
 } from '@/components/progress-ui'
-import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
@@ -23,15 +23,15 @@ import {
 } from '@/components/ui/dialog'
 import { compareIso, formatDate, isoDaysAgo, todayIso } from '@/lib/dates'
 import {
+  activeProgram,
+  canonicalPeId,
   PROGRAM_SETTINGS_SQL,
   ProgramSettingsMigrationError,
-  activeProgram,
   programDayIds,
-  canonicalPeId,
   uniqueStatsExercises,
 } from '@/lib/program'
-import { useStore } from '@/lib/store'
 import { buildProgressView, formatPct, pickMovers } from '@/lib/stats'
+import { useStore } from '@/lib/store'
 import { isFilledSet } from '@/lib/types'
 
 export function DashboardPage() {
@@ -49,8 +49,7 @@ export function DashboardPage() {
   const session = todaySession()
   const day = session ? sessionDay(session) : undefined
   const program = activeProgram(programs)
-  const todayProgram =
-    programs.find((p) => p.id === day?.programId) ?? program
+  const todayProgram = programs.find((p) => p.id === day?.programId) ?? program
   const [moversOpen, setMoversOpen] = useState(false)
   const [draftMovers, setDraftMovers] = useState<string[]>([])
   const [programSqlOpen, setProgramSqlOpen] = useState(false)
@@ -71,7 +70,14 @@ export function DashboardPage() {
           programId: program?.id,
         },
       }),
-    [sessions, sessionSets, exercises, programDays, programExercises, program?.id],
+    [
+      sessions,
+      sessionSets,
+      exercises,
+      programDays,
+      programExercises,
+      program?.id,
+    ],
   )
 
   const prior = useMemo(
@@ -90,7 +96,14 @@ export function DashboardPage() {
           programId: program?.id,
         },
       }),
-    [sessions, sessionSets, exercises, programDays, programExercises, program?.id],
+    [
+      sessions,
+      sessionSets,
+      exercises,
+      programDays,
+      programExercises,
+      program?.id,
+    ],
   )
 
   const volumeRows = view.volumeSeries.map((point) => ({
@@ -122,13 +135,12 @@ export function DashboardPage() {
       : 0
   const recentSessions = useMemo(() => {
     const withSets = sessions.filter((row) => {
-      if (
-        row.programDayId == null ||
-        !activeDayIds.has(row.programDayId)
-      ) {
+      if (row.programDayId == null || !activeDayIds.has(row.programDayId)) {
         return false
       }
-      return sessionSets.some((set) => set.sessionId === row.id && isFilledSet(set))
+      return sessionSets.some(
+        (set) => set.sessionId === row.id && isFilledSet(set),
+      )
     })
     return [...withSets]
       .sort((a, b) => {
@@ -153,7 +165,9 @@ export function DashboardPage() {
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-rule px-4 py-4">
           <div>
             <p className="field-label">Today</p>
-            <p className="measured mt-1 text-sm text-cool">{formatDate(todayIso())}</p>
+            <p className="measured mt-1 text-sm text-cool">
+              {formatDate(todayIso())}
+            </p>
             <h2 className="mt-1 text-xl font-medium">
               {session
                 ? `${todayProgram?.name ?? 'Session'}${day ? `, ${day.name}` : ''}`
@@ -333,7 +347,12 @@ export function DashboardPage() {
       <div className="panel mt-4">
         <div className="flex items-center justify-between border-b border-rule px-4 py-3">
           <h2 className="text-sm font-medium">Recent trainings</h2>
-          <Button asChild variant="ghost" size="sm" className="h-9 text-primary">
+          <Button
+            asChild
+            variant="ghost"
+            size="sm"
+            className="h-9 text-primary"
+          >
             <Link to="/history">All history</Link>
           </Button>
         </div>
@@ -384,9 +403,11 @@ export function DashboardPage() {
               return (
                 <label
                   key={option.id}
+                  htmlFor={`mover-${option.id}`}
                   className="flex items-center gap-2 text-sm"
                 >
                   <Checkbox
+                    id={`mover-${option.id}`}
                     checked={checked}
                     disabled={full}
                     onCheckedChange={(value) => {

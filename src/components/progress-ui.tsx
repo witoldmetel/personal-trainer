@@ -1,7 +1,12 @@
-import type { ReactNode } from 'react'
 import { Minus, TrendingDown, TrendingUp } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { Badge } from '@/components/ui/badge'
-import { formatKg, formatPct, formatSignedKg, type ProgressRow } from '@/lib/stats'
+import {
+  formatKg,
+  formatPct,
+  formatSignedKg,
+  type ProgressRow,
+} from '@/lib/stats'
 import { cn } from '@/lib/utils'
 
 export function describePoint(
