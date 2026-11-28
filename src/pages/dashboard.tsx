@@ -1,15 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { toast } from 'sonner'
-import {
-  ArrowRight,
-  ChartLine,
-  ChevronRight,
-  History,
-  LayoutList,
-  Pencil,
-  Upload,
-} from 'lucide-react'
+import { ChartLine, History, LayoutList, Pencil, Upload } from 'lucide-react'
 import { CategoryBarChart } from '@/components/progress-charts'
 import {
   changeLabel,
@@ -18,7 +10,6 @@ import {
   SummaryCard,
   TrendBadge,
 } from '@/components/progress-ui'
-import { FadeIn } from '@/components/motion-ui'
 import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -158,41 +149,38 @@ export function DashboardPage() {
         }
       />
 
-      <div className="grid gap-4 lg:grid-cols-[1.1fr_2fr]">
-        <FadeIn className="flex flex-col justify-between rounded-lg border border-primary/30 bg-primary-soft p-5">
+      <div className="panel">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-rule px-4 py-4">
           <div>
-            <div className="eyebrow text-primary">Today</div>
-            <div className="mt-2 text-sm text-muted-foreground num">
-              {formatDate(todayIso())}
-            </div>
-            <div className="mt-1 text-xl font-semibold">
+            <p className="field-label">Today</p>
+            <p className="measured mt-1 text-sm text-cool">{formatDate(todayIso())}</p>
+            <h2 className="mt-1 text-xl font-medium">
               {session
-                ? `${todayProgram?.name ?? 'Session'}${day ? ` · ${day.name}` : ''}`
+                ? `${todayProgram?.name ?? 'Session'}${day ? `, ${day.name}` : ''}`
                 : 'No session yet'}
-            </div>
-            <div className="mt-3 text-sm text-muted-foreground">
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">
               {session ? (
-                <span className="num">
+                <span className="measured">
                   {loggedSets} of {todaySets.length} sets logged
                 </span>
               ) : (
                 <span>Pick a program day and start logging.</span>
               )}
-            </div>
+            </p>
           </div>
-          <Button asChild className="mt-6 self-start">
+          <Button asChild>
             <Link to="/today">
               {session
                 ? session.status === 'done'
                   ? 'Edit session'
                   : 'Continue session'
                 : 'Start session'}
-              <ArrowRight className="size-4" />
             </Link>
           </Button>
-        </FadeIn>
+        </div>
 
-        <FadeIn delay={0.05} className="grid grid-cols-2 gap-4">
+        <dl className="grid grid-cols-2 divide-x divide-y divide-border min-[60rem]:grid-cols-4 min-[60rem]:divide-y-0">
           <SummaryCard
             label="Sessions"
             value={String(view.sessionCount)}
@@ -206,7 +194,7 @@ export function DashboardPage() {
             label="Volume (kg)"
             value={
               view.totalVolume === 0
-                ? '—'
+                ? '0'
                 : Math.round(view.totalVolume).toLocaleString('en-GB')
             }
             hint={
@@ -227,23 +215,21 @@ export function DashboardPage() {
             hint="lifts trending down"
             tone="down"
           />
-        </FadeIn>
+        </dl>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <FadeIn delay={0.08}>
-        <ChartCard title="Session volume (kg) · last 90 days">
+      <div className="mt-4 grid gap-4 min-[60rem]:grid-cols-2">
+        <ChartCard title="Session volume (kg), last 90 days">
           <CategoryBarChart
             rows={volumeRows}
             ariaLabel="Session volume over the last 90 days"
             yLabel="Volume (kg)"
           />
         </ChartCard>
-        </FadeIn>
-        <FadeIn delay={0.12} className="overflow-hidden rounded-lg border bg-card">
-          <div className="flex items-start justify-between gap-2 border-b px-4 py-3">
+        <div className="panel">
+          <div className="flex items-start justify-between gap-2 border-b border-rule px-4 py-3">
             <div>
-              <h2 className="text-sm font-semibold">Top movers</h2>
+              <h2 className="text-sm font-medium">Top movers</h2>
               <p className="mt-0.5 text-xs text-muted-foreground">
                 Up to 4 lifts from {program?.name ?? 'the active program'}.
               </p>
@@ -251,7 +237,7 @@ export function DashboardPage() {
             <Button
               size="icon"
               variant="ghost"
-              className="size-7 text-primary hover:bg-primary-soft hover:text-primary"
+              className="size-9 text-primary hover:bg-primary-soft hover:text-primary"
               disabled={!program || moverOptions.length === 0}
               onClick={() => {
                 setDraftMovers(
@@ -280,31 +266,35 @@ export function DashboardPage() {
                 : 'Log at least two sessions to see progress.'}
             </p>
           ) : (
-            <table className="w-full table-fixed text-sm">
-              <thead className="bg-muted/60 text-left">
-                <tr>
-                  <th className="eyebrow w-[40%] px-4 py-2">Exercise</th>
-                  <th className="eyebrow w-16 px-3 py-2">First</th>
-                  <th className="eyebrow w-16 px-3 py-2">Last</th>
-                  <th className="eyebrow w-28 px-3 py-2">Change</th>
-                  <th className="eyebrow w-24 px-3 py-2">Trend</th>
+            <table className="ledger table-fixed">
+              <thead>
+                <tr className="border-b border-rule text-left">
+                  <th className="field-label w-[40%] px-4 py-2 font-medium">
+                    Exercise
+                  </th>
+                  <th className="field-label w-16 px-3 py-2 font-medium">First</th>
+                  <th className="field-label w-16 px-3 py-2 font-medium">Last</th>
+                  <th className="field-label w-28 px-3 py-2 font-medium">
+                    Change
+                  </th>
+                  <th className="field-label w-24 px-3 py-2 font-medium">Trend</th>
                 </tr>
               </thead>
               <tbody>
                 {topMovers.map((row) => (
-                  <tr key={row.exerciseId} className="border-t">
+                  <tr key={row.exerciseId} className="border-t border-rule">
                     <td className="min-w-0 px-4 py-2 align-middle font-medium">
                       <span className="line-clamp-2" title={row.exerciseName}>
                         {row.exerciseName}
                       </span>
                     </td>
-                    <td className="px-3 py-2 align-middle text-muted-foreground num whitespace-nowrap">
+                    <td className="measured px-3 py-2 align-middle whitespace-nowrap text-muted-foreground">
                       {describePoint(row.first, row.metric)}
                     </td>
-                    <td className="px-3 py-2 align-middle text-muted-foreground num whitespace-nowrap">
+                    <td className="measured px-3 py-2 align-middle whitespace-nowrap text-muted-foreground">
                       {describePoint(row.last, row.metric)}
                     </td>
-                    <td className="px-3 py-2 align-middle num whitespace-nowrap">
+                    <td className="measured px-3 py-2 align-middle whitespace-nowrap">
                       {changeLabel(row)}
                     </td>
                     <td className="px-3 py-2 align-middle">
@@ -315,10 +305,10 @@ export function DashboardPage() {
               </tbody>
             </table>
           )}
-        </FadeIn>
+        </div>
       </div>
 
-      <FadeIn delay={0.16} className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+      <nav className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
         {(
           [
             { to: '/programs', label: 'Programs', icon: LayoutList },
@@ -330,23 +320,19 @@ export function DashboardPage() {
           <Link
             key={item.to}
             to={item.to}
-            className="group flex items-center gap-3 rounded-lg border bg-card px-4 py-3 text-sm font-medium hover:border-primary/40"
+            className="inline-flex min-h-11 items-center gap-2 text-foreground underline-offset-4 hover:underline"
           >
-            <item.icon className="size-4 text-primary" />
+            <item.icon className="size-4 text-cool" />
             {item.label}
-            <ArrowRight className="ml-auto size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
           </Link>
         ))}
-      </FadeIn>
+      </nav>
 
-      <FadeIn delay={0.2} className="mt-4 overflow-hidden rounded-lg border bg-card">
-        <div className="flex items-center justify-between border-b px-4 py-3">
-          <h2 className="text-sm font-semibold">Recent trainings</h2>
-          <Button asChild variant="ghost" size="sm" className="h-7 text-primary">
-            <Link to="/history">
-              All history
-              <ArrowRight className="size-3.5" />
-            </Link>
+      <div className="panel mt-4">
+        <div className="flex items-center justify-between border-b border-rule px-4 py-3">
+          <h2 className="text-sm font-medium">Recent trainings</h2>
+          <Button asChild variant="ghost" size="sm" className="h-9 text-primary">
+            <Link to="/history">All history</Link>
           </Button>
         </div>
         {recentSessions.length === 0 ? (
@@ -354,7 +340,7 @@ export function DashboardPage() {
             Finish a session to see it here.
           </p>
         ) : (
-          <div className="divide-y">
+          <div className="divide-y divide-border">
             {recentSessions.map((row) => {
               const rowDay = sessionDay(row)
               const setCount = sessionSets.filter(
@@ -365,21 +351,20 @@ export function DashboardPage() {
                   key={row.id}
                   to="/history/$sessionId"
                   params={{ sessionId: row.id }}
-                  className="flex items-center gap-4 px-4 py-2.5 hover:bg-muted/50"
+                  className="flex min-h-11 items-center gap-4 px-4 py-2.5 hover:bg-paper-3"
                 >
-                  <span className="w-36 text-sm font-medium num">
+                  <span className="measured w-36 text-sm font-medium">
                     {formatDate(row.performedOn)}
                   </span>
-                  <span className="flex-1 text-sm text-muted-foreground num">
-                    {rowDay?.name ?? 'Session'} · {setCount} sets
+                  <span className="measured flex-1 text-sm text-muted-foreground">
+                    {rowDay?.name ?? 'Session'}, {setCount} sets
                   </span>
-                  <ChevronRight className="size-4 text-muted-foreground" />
                 </Link>
               )
             })}
           </div>
         )}
-      </FadeIn>
+      </div>
 
       <Dialog open={moversOpen} onOpenChange={setMoversOpen}>
         <DialogContent className="sm:max-w-md">

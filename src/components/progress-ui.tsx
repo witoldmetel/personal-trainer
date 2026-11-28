@@ -56,15 +56,16 @@ export function TrendCallout({ row }: { row: ProgressRow }) {
   return (
     <div
       className={cn(
-        'mb-6 flex items-center gap-3 rounded-lg border p-4',
-        up && 'border-primary/30 bg-primary-soft',
-        down && 'border-destructive/30 bg-destructive/5',
+        'mb-6 flex items-center gap-3 border p-4',
+        up && 'border-ok bg-ok-soft',
+        down && 'border-bad bg-bad-soft',
+        !up && !down && 'border-rule bg-paper-2',
       )}
     >
       {up ? (
-        <TrendingUp className="size-5 text-primary" />
+        <TrendingUp className="size-5 text-ok" />
       ) : down ? (
-        <TrendingDown className="size-5 text-destructive" />
+        <TrendingDown className="size-5 text-bad" />
       ) : (
         <Minus className="size-5 text-muted-foreground" />
       )}
@@ -90,13 +91,13 @@ export function SummaryCard({
   tone?: 'up' | 'down'
 }) {
   return (
-    <div className="rounded-lg border bg-card p-4">
-      <div className="eyebrow">{label}</div>
+    <div className="min-w-0 px-4 py-3">
+      <div className="field-label">{label}</div>
       <div
         className={cn(
-          'mt-2 text-2xl font-semibold num',
-          tone === 'up' && 'text-success',
-          tone === 'down' && 'text-destructive',
+          'measured mt-1 text-2xl font-medium',
+          tone === 'up' && 'text-ok',
+          tone === 'down' && 'text-bad',
         )}
       >
         {value}
@@ -120,9 +121,9 @@ export function ChartCard({
   className?: string
 }) {
   return (
-    <div className={cn('overflow-hidden rounded-lg border bg-card', className)}>
-      <div className="border-b px-4 py-3">
-        <h2 className="text-sm font-semibold">{title}</h2>
+    <div className={cn('panel', className)}>
+      <div className="border-b border-rule px-4 py-3">
+        <h2 className="text-sm font-medium">{title}</h2>
         {description ? (
           <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
         ) : null}

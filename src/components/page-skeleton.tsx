@@ -8,26 +8,16 @@ export function PageSkeleton() {
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-4 w-72 max-w-full" />
       </div>
-      <div className="grid gap-4 lg:grid-cols-[1.1fr_2fr]">
-        <Skeleton className="h-44 rounded-lg" />
-        <div className="grid grid-cols-2 gap-4">
-          <Skeleton className="h-[5.5rem] rounded-lg" />
-          <Skeleton className="h-[5.5rem] rounded-lg" />
-          <Skeleton className="h-[5.5rem] rounded-lg" />
-          <Skeleton className="h-[5.5rem] rounded-lg" />
+      <div className="panel divide-y divide-border">
+        <div className="grid grid-cols-2 gap-px bg-border min-[60rem]:grid-cols-4">
+          <Skeleton className="h-20 rounded-none bg-paper-2" />
+          <Skeleton className="h-20 rounded-none bg-paper-2" />
+          <Skeleton className="h-20 rounded-none bg-paper-2" />
+          <Skeleton className="h-20 rounded-none bg-paper-2" />
         </div>
+        <Skeleton className="h-64 rounded-none" />
+        <Skeleton className="h-40 rounded-none" />
       </div>
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <Skeleton className="h-64 rounded-lg" />
-        <Skeleton className="h-64 rounded-lg" />
-      </div>
-      <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Skeleton className="h-12 rounded-lg" />
-        <Skeleton className="h-12 rounded-lg" />
-        <Skeleton className="h-12 rounded-lg" />
-        <Skeleton className="h-12 rounded-lg" />
-      </div>
-      <Skeleton className="mt-4 h-48 rounded-lg" />
     </div>
   )
 }
@@ -35,16 +25,15 @@ export function PageSkeleton() {
 export function LoginSkeleton() {
   return (
     <div
-      className="flex min-h-svh items-center justify-center bg-background px-4"
+      className="flex min-h-svh items-start bg-background px-6 pt-24 min-[60rem]:px-16 min-[60rem]:pt-32"
       aria-busy="true"
       aria-live="polite"
     >
       <span className="sr-only">Loading</span>
-      <div className="w-full max-w-sm rounded-xl border bg-card p-8 shadow-sm">
-        <Skeleton className="mb-6 size-10 rounded-lg" />
+      <div className="w-full max-w-sm">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="mt-2 h-4 w-full" />
-        <Skeleton className="mt-8 h-10 w-full rounded-lg" />
+        <Skeleton className="mt-8 h-9 w-full" />
       </div>
     </div>
   )

@@ -17,7 +17,7 @@ function AuthenticatedLayout() {
       </AppShell>
     )
   }
-  if (!allowed) return <Navigate to="/login" replace />
+  if (!allowed) return <Navigate to="/" replace />
   return (
     <AppShell>
       <StoreProvider>

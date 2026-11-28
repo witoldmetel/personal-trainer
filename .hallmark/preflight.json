@@ -1,0 +1,26 @@
+{
+  "scanned": "2026-11-28",
+  "findings": {
+    "fonts": "Geist Variable (@fontsource-variable/geist, src/index.css) — framework default, not brand",
+    "palette": "OKLCH zinc/emerald shadcn defaults in src/index.css :root and .dark",
+    "motion": "motion 14 (motion/react), FadeIn 8px rise on route and dashboard",
+    "spacing": "Tailwind 4, radius 0.625rem",
+    "framework": "Vite SPA, React 19, TanStack Router, shadcn/ui, Tailwind 4",
+    "product": "localhost:5173, GitHub login, six authenticated routes"
+  },
+  "preserve": [
+    "routes and handlers",
+    "shadcn primitives",
+    "dense set-logger table",
+    "Motion Reorder on program exercises",
+    "date-fns ISO dates",
+    "lucide icons"
+  ],
+  "introduce": [
+    "Console tokens",
+    "Host Grotesk + Atkinson Hyperlegible Mono",
+    "hairline panels",
+    "app-scope Floor",
+    "design.md lock"
+  ]
+}

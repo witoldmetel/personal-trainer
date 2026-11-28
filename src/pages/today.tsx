@@ -41,9 +41,9 @@ export function TodayPage() {
 
   if (programs.length === 0) {
     return (
-      <div className="mx-auto max-w-md py-16 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight">Create a program first</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+      <div className="max-w-md py-10">
+        <h1 className="text-2xl font-medium">Create a program first</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
           Create a program to lock your split, then start today’s session.
         </p>
         <Button asChild className="mt-4">
@@ -64,8 +64,8 @@ export function TodayPage() {
     return (
       <div>
         <PageHeader title="Today" subtitle={formatDate(todayIso())} />
-        <div className="max-w-md rounded-lg border bg-card p-6">
-          <div className="text-base font-medium">Start today’s session</div>
+        <div className="panel max-w-md p-5">
+          <h2 className="text-base font-medium">Start today’s session</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             {days.length === 0
               ? `Add a day to ${program?.name ?? 'your program'} first.`
@@ -73,12 +73,12 @@ export function TodayPage() {
           </p>
           {days.length > 0 ? (
             <>
-              <label className="eyebrow mt-5 block" htmlFor="today-day">
+              <label className="field-label mt-5 block" htmlFor="today-day">
                 Program day
               </label>
               <select
                 id="today-day"
-                className="mt-2 h-10 w-full rounded-md border border-input bg-card px-2 text-sm outline-none focus:ring-2 focus:ring-ring/30"
+                className="mt-2 h-9 w-full rounded-[var(--radius-pill)] border border-input bg-paper-3 px-2 text-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring"
                 value={selectedDayId}
                 onChange={(e) => setDayId(e.target.value)}
               >
@@ -86,7 +86,7 @@ export function TodayPage() {
                   <option key={day.id} value={day.id}>
                     {day.name}
                     {weekdayShort(day.weekday)
-                      ? ` · ${weekdayShort(day.weekday)}`
+                      ? `, ${weekdayShort(day.weekday)}`
                       : ''}
                   </option>
                 ))}
@@ -120,7 +120,7 @@ export function TodayPage() {
   )
 
   function confirmDelete() {
-    const description = `${formatDate(performedOn)} · ${day?.name ?? 'Session'}`
+    const description = `${formatDate(performedOn)}, ${day?.name ?? 'Session'}`
     removeSession(sessionId)
     setConfirmRemove(false)
     toast.success('Session removed', { description })
@@ -130,14 +130,14 @@ export function TodayPage() {
     <div>
       <PageHeader
         title={day?.name ?? 'Session'}
-        subtitle="Tab between cells · Enter moves down"
+        subtitle="Tab between cells. Enter moves down."
         actions={
           <>
             <Input
               type="date"
               value={session.performedOn}
               max={todayIso()}
-              className="h-8 w-36 num"
+              className="h-9 w-36 measured"
               onChange={(e) => {
                 if (e.target.value) updateSessionDate(session.id, e.target.value)
               }}
@@ -160,7 +160,7 @@ export function TodayPage() {
             <Button
               type="button"
               variant="outline"
-              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+              className="text-destructive hover:bg-bad-soft hover:text-destructive"
               onClick={() => setConfirmRemove(true)}
             >
               <Trash2 className="size-4" />
@@ -175,7 +175,7 @@ export function TodayPage() {
           <DialogHeader>
             <DialogTitle>Delete this session?</DialogTitle>
             <DialogDescription>
-              Removes {formatDate(session.performedOn)} · {day?.name ?? 'Session'} and
+              Removes {formatDate(session.performedOn)}, {day?.name ?? 'Session'} and
               its sets. You can start today’s session again.
             </DialogDescription>
           </DialogHeader>

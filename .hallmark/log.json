@@ -1,0 +1,32 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "theme": "Console",
+  "shape": "app screen",
+  "axes": "dark/grotesk-sans/chromatic-amber",
+  "hero": "none",
+  "nav": "kept sidebar, six destinations, collapses under 60rem",
+  "footer": "none",
+  "imagery": "none",
+  "photos": [],
+  "entry": "set-logger table as the ledger",
+  "fingerprint": "console-graphite-ledger",
+  "sections": [
+   "shell",
+   "today",
+   "dashboard",
+   "programs",
+   "history",
+   "charts",
+   "import",
+   "login"
+  ],
+  "signature": "set-logger table",
+  "prompt": "single-user home gym workout log, dense spreadsheet ledger",
+  "waived": [],
+  "console": "graphite",
+  "date": "2026-11-28"
+ }
+]

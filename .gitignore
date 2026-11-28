@@ -45,3 +45,9 @@ supabase/.branches
 *.sw?
 
 .pnpm-store
+
+# Hallmark capture output
+.hallmark/before/
+.hallmark/after/
+.hallmark/*.png
+.hallmark/compare.html
