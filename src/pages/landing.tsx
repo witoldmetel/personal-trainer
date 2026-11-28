@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { GitHubMark } from '@/components/github-mark'
-import { Button } from '@/components/ui/button'
+import { TrendBadge } from '@/components/progress-ui'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { useAuth } from '@/lib/auth'
 import { cn } from '@/lib/utils'
 
@@ -81,11 +82,43 @@ const SAMPLE_DAYS = [
 ]
 
 const SAMPLE_BARS = [
-  { label: '18 Nov', value: 48 },
-  { label: '20 Nov', value: 72 },
-  { label: '22 Nov', value: 64 },
-  { label: '25 Nov', value: 80 },
-  { label: '27 Nov', value: 56 },
+  42, 70, 38, 55, 80, 44, 62, 30, 75, 58, 90, 48, 66, 40, 82, 51, 73, 35, 68, 88,
+  46, 60, 77, 52,
+]
+
+const SAMPLE_MOVERS = [
+  {
+    name: 'Bench press',
+    first: '80 kg',
+    last: '85 kg',
+    amount: '+5 kg',
+    pct: '+6.3%',
+    trend: 'progress' as const,
+  },
+  {
+    name: 'Squat',
+    first: '100 kg',
+    last: '105 kg',
+    amount: '+5 kg',
+    pct: '+5%',
+    trend: 'progress' as const,
+  },
+  {
+    name: 'Row',
+    first: '60 kg',
+    last: '62.5 kg',
+    amount: '+2.5 kg',
+    pct: '+4.2%',
+    trend: 'progress' as const,
+  },
+  {
+    name: 'Chin-up',
+    first: '8 reps',
+    last: '10 reps',
+    amount: '+2 reps',
+    pct: '+25%',
+    trend: 'progress' as const,
+  },
 ]
 
 const QUESTIONS = [
@@ -265,29 +298,114 @@ function LastTimePinned() {
   )
 }
 
-function SampleVolume() {
-  const max = Math.max(...SAMPLE_BARS.map((bar) => bar.value))
+function SampleDashboard() {
+  const max = Math.max(...SAMPLE_BARS)
   return (
-    <div className="panel p-4">
-      <p className="text-sm font-medium">Session volume</p>
-      <p className="mt-0.5 text-xs text-muted-foreground">
-        Sample bars inside the product. Not a claim.
-      </p>
-      <ul className="mt-6 flex h-40 items-end gap-2">
-        {SAMPLE_BARS.map((bar) => (
-          <li key={bar.label} className="flex min-w-0 flex-1 flex-col items-center gap-2">
-            <div
-              className="w-full max-w-10 rounded-t-[var(--radius-inner)]"
-              style={{
-                height: `${(bar.value / max) * 100}%`,
-                background:
-                  'linear-gradient(to bottom, var(--chart-1-hi), var(--chart-1))',
-              }}
-            />
-            <span className="measured text-xs text-muted-foreground">{bar.label}</span>
-          </li>
-        ))}
-      </ul>
+    <div className="grid gap-3 text-sm">
+      <div className="panel">
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-rule px-4 py-3">
+          <div>
+            <p className="field-label">Today</p>
+            <p className="measured mt-1 text-xs text-cool">Sat, 22 Nov 2026</p>
+            <p className="mt-1 text-base font-medium">No session yet</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Pick a program day and start logging.
+            </p>
+          </div>
+          <span
+            className={buttonVariants({ size: 'sm' })}
+            aria-hidden="true"
+          >
+            Start session
+          </span>
+        </div>
+        <dl className="grid grid-cols-2 divide-x divide-y divide-border min-[40rem]:grid-cols-4 min-[40rem]:divide-y-0">
+          {(
+            [
+              ['Sessions', '12', '~1 per week'],
+              ['Volume (kg)', '18,640', 'Sample totals'],
+              ['Progressing', '4', 'lifts trending up'],
+              ['Regressing', '1', 'lifts trending down'],
+            ] as const
+          ).map(([label, value, hint], index) => (
+            <div key={label} className="min-w-0 px-3 py-2.5">
+              <dt className="field-label">{label}</dt>
+              <dd
+                className={cn(
+                  'measured mt-1 text-xl font-medium',
+                  index === 2 && 'text-ok',
+                  index === 3 && 'text-bad',
+                )}
+              >
+                {value}
+              </dd>
+              <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <div className="grid gap-3 min-[40rem]:grid-cols-2">
+        <div className="panel flex flex-col p-3">
+          <p className="text-xs font-medium">Session volume (kg), last 90 days</p>
+          <ul className="mt-4 flex min-h-28 flex-1 items-end gap-0.5">
+            {SAMPLE_BARS.map((value, index) => (
+              <li key={index} className="flex h-full min-w-0 flex-1 items-end">
+                <div
+                  className="w-full min-h-1 rounded-t-[2px]"
+                  style={{
+                    height: `${(value / max) * 100}%`,
+                    background: 'var(--chart-1)',
+                  }}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="panel overflow-hidden">
+          <div className="border-b border-rule px-3 py-2.5">
+            <p className="text-xs font-medium">Top movers</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Up to 4 lifts from a sample program.
+            </p>
+          </div>
+          <table className="ledger">
+            <thead>
+              <tr className="border-b border-rule text-left">
+                <th className="field-label px-3 py-1.5 font-medium">Exercise</th>
+                <th className="field-label px-2 py-1.5 font-medium">First</th>
+                <th className="field-label px-2 py-1.5 font-medium">Last</th>
+                <th className="field-label px-2 py-1.5 font-medium">Change</th>
+                <th className="field-label px-2 py-1.5 font-medium">Trend</th>
+              </tr>
+            </thead>
+            <tbody>
+              {SAMPLE_MOVERS.map((row) => (
+                <tr key={row.name} className="border-t border-rule">
+                  <td className="min-w-0 px-3 py-1.5 font-medium">
+                    <span className="line-clamp-1">{row.name}</span>
+                  </td>
+                  <td className="measured whitespace-nowrap px-2 py-1.5 text-muted-foreground">
+                    {row.first}
+                  </td>
+                  <td className="measured whitespace-nowrap px-2 py-1.5 text-muted-foreground">
+                    {row.last}
+                  </td>
+                  <td className="measured px-2 py-1.5 leading-tight">
+                    <div className="whitespace-nowrap">{row.amount}</div>
+                    <div className="whitespace-nowrap text-muted-foreground">
+                      ({row.pct})
+                    </div>
+                  </td>
+                  <td className="px-2 py-1.5">
+                    <TrendBadge trend={row.trend} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   )
 }
@@ -319,11 +437,11 @@ export function LandingPage() {
             className="min-w-0"
             data-slot="hero"
             data-kind="product"
-            data-alt="Today’s set logger with last-time load"
+            data-alt="Sample dashboard with volume and movers"
           >
-            <SampleLedger />
+            <SampleDashboard />
             <figcaption className="mt-3 text-sm text-muted-foreground">
-              Today’s logger. Sample Push day, not live data.
+              Sample dashboard. Not live data.
             </figcaption>
           </figure>
         </section>
@@ -378,19 +496,18 @@ export function LandingPage() {
         <section className="landing-section">
           <div className="container grid items-center gap-10 min-[60rem]:grid-cols-12">
             <div className="min-[60rem]:col-span-5 min-[60rem]:col-start-8 min-[60rem]:row-start-1">
-              <h2>Volume as a reading</h2>
+              <h2>The logger is the table</h2>
               <p className="mt-4 max-w-[36ch] text-muted-foreground">
-                Volume bars use apricot; the trend line uses periwinkle.
-                Filters stay on Charts: range, program day, exercise.
+                Each row is a set. Last time sits in the last column.
               </p>
             </div>
             <figure
               className="min-[60rem]:col-span-6 min-[60rem]:col-start-1 min-[60rem]:row-start-1"
-              data-slot="charts"
+              data-slot="logger"
               data-kind="product"
-              data-alt="Sample session volume bars"
+              data-alt="Today’s set logger with last-time load"
             >
-              <SampleVolume />
+              <SampleLedger />
             </figure>
           </div>
         </section>
