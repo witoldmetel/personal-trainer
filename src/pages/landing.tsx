@@ -277,8 +277,12 @@ function SampleVolume() {
         {SAMPLE_BARS.map((bar) => (
           <li key={bar.label} className="flex min-w-0 flex-1 flex-col items-center gap-2">
             <div
-              className="w-full max-w-10 rounded-t-[2px] bg-cool"
-              style={{ height: `${(bar.value / max) * 100}%` }}
+              className="w-full max-w-10 rounded-t-[var(--radius-inner)]"
+              style={{
+                height: `${(bar.value / max) * 100}%`,
+                background:
+                  'linear-gradient(to bottom, var(--chart-1-hi), var(--chart-1))',
+              }}
             />
             <span className="measured text-xs text-muted-foreground">{bar.label}</span>
           </li>
@@ -376,8 +380,8 @@ export function LandingPage() {
             <div className="min-[60rem]:col-span-5 min-[60rem]:col-start-8 min-[60rem]:row-start-1">
               <h2>Volume as a reading</h2>
               <p className="mt-4 max-w-[36ch] text-muted-foreground">
-                Charts use cool ink for the instrument. Filters stay on the Charts
-                screen: range, program day, exercise.
+                Volume bars use apricot; the trend line uses periwinkle.
+                Filters stay on Charts: range, program day, exercise.
               </p>
             </div>
             <figure

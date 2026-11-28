@@ -1,8 +1,8 @@
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: Console (deal 2/3, seed single-user-home-gym-workout-b9a2·15f52096·2026-11-28·r0) · redesign: full
- * nav: kept sidebar, six destinations, collapses under 60rem · signature: set-logger table · states: loading, empty, error · console: graphite
- * axes: dark/grotesk-sans/chromatic-amber · posture: restrained · contrast: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V4 · weakest: H, led with the set ledger not four stat cards */
-/* Hallmark · landing: Workbench · hero: Stage · nav: slab · footer: mast · draw: 918876 · data: sample · swapped Stat-Led (no figures), Settled for Stage (ledger needs width) */
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Dusk (by request) · redesign: restyle
+ * nav: kept sidebar, six destinations, collapses under 60rem · signature: set-logger table · states: loading, empty, error · dusk: fog/periwinkle-apricot/glass
+ * axes: dark/grotesk-sans/cool · posture: committed · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V4 · weakest: R, kept the dense ledger, smoked glass panels */
+/* Hallmark · landing: Workbench · hero: Stage · nav: slab · footer: mast · data: sample · signature: sample dashboard */
 /* Hallmark · waive 84 · capturing Today would show a live signed-in log · sample rows, named as sample */
 @import "tailwindcss";
 @import "tw-animate-css";
@@ -62,8 +62,8 @@
 
 :root {
   --radius: var(--radius-card);
-  --signal: oklch(82% 0.15 80);
-  --signal-ink: oklch(18% 0.04 75);
+  --signal: var(--color-signal);
+  --signal-ink: var(--color-signal-ink);
   --background: var(--color-paper);
   --foreground: var(--color-ink);
   --card: var(--color-paper-2);
@@ -81,16 +81,17 @@
   --accent-foreground: var(--color-ink);
   --success: var(--color-ok);
   --success-soft: var(--color-ok-soft);
-  --destructive: var(--color-bad);
+  --destructive: var(--color-error);
   --destructive-foreground: var(--color-ink);
   --border: var(--color-rule);
   --input: var(--color-rule);
   --ring: var(--color-focus);
-  --chart-1: var(--color-cool);
-  --chart-2: var(--color-accent);
-  --chart-3: var(--color-ok);
+  --chart-1: var(--color-plot);
+  --chart-1-hi: var(--color-plot-hi);
+  --chart-2: var(--color-accent-hi);
+  --chart-3: var(--color-dusk);
   --chart-4: var(--color-ink-2);
-  --chart-5: var(--color-bad);
+  --chart-5: var(--color-ink-2);
   --sidebar: var(--color-paper-3);
   --sidebar-foreground: var(--color-ink-2);
   --sidebar-primary: var(--signal);
@@ -108,6 +109,10 @@
   html {
     color-scheme: dark;
   }
+  h1,
+  h2 {
+    max-width: none;
+  }
   body {
     @apply bg-background text-foreground antialiased;
     font-feature-settings: "tnum" 1;
@@ -123,14 +128,17 @@
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
-  color: var(--color-muted);
+  color: var(--color-ink-2);
 }
 
 @utility panel {
   overflow: hidden;
   border: var(--rule-hair) solid var(--color-rule);
   border-radius: var(--radius-card);
-  background: var(--color-paper-2);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.35);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.35);
+  box-shadow: var(--glass-hi), var(--shadow-card);
 }
 
 @utility ledger {
@@ -142,7 +150,7 @@
 @utility cell-input {
   width: 100%;
   height: 2.25rem;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-input);
   border: var(--rule-hair) solid transparent;
   background: transparent;
   padding: 0 0.5rem;
@@ -159,6 +167,19 @@
     outline: 2px solid var(--color-focus);
     outline-offset: 0;
   }
+}
+
+.chart-plot {
+  color: var(--color-ink);
+}
+.chart-plot svg text {
+  fill: var(--color-ink-2);
+}
+.chart-plot svg rect {
+  fill: var(--chart-1);
+}
+.chart-plot svg :is(.tick line, .domain, .grid line) {
+  stroke: var(--color-rule-2);
 }
 
 .landing {

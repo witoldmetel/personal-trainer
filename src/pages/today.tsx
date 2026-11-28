@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { Check, Play, Trash2 } from 'lucide-react'
+import { AppSelect } from '@/components/app-select'
 import { PageHeader } from '@/components/page-header'
 import { SetLogger } from '@/components/set-logger'
 import { Button } from '@/components/ui/button'
@@ -76,21 +77,18 @@ export function TodayPage() {
               <label className="field-label mt-5 block" htmlFor="today-day">
                 Program day
               </label>
-              <select
+              <AppSelect
                 id="today-day"
-                className="mt-2 h-9 w-full rounded-[var(--radius-pill)] border border-input bg-paper-3 px-2 text-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring"
                 value={selectedDayId}
-                onChange={(e) => setDayId(e.target.value)}
-              >
-                {days.map((day) => (
-                  <option key={day.id} value={day.id}>
-                    {day.name}
-                    {weekdayShort(day.weekday)
-                      ? `, ${weekdayShort(day.weekday)}`
-                      : ''}
-                  </option>
-                ))}
-              </select>
+                onValueChange={setDayId}
+                triggerClassName="mt-2"
+                options={days.map((day) => ({
+                  value: day.id,
+                  label: weekdayShort(day.weekday)
+                    ? `${day.name}, ${weekdayShort(day.weekday)}`
+                    : day.name,
+                }))}
+              />
               <Button
                 className="mt-4 w-full"
                 disabled={!selectedDayId}

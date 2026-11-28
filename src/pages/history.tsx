@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { ArrowLeft, Trash2 } from 'lucide-react'
+import { AppSelect } from '@/components/app-select'
 import { FilterChip } from '@/components/filter-chip'
 import { MotionRow } from '@/components/motion-ui'
 import { PageHeader } from '@/components/page-header'
@@ -326,18 +327,18 @@ export function HistoryPage({ sessionId }: { sessionId?: string }) {
         </div>
         <div className="shrink-0">
           <div className="field-label mb-2">Exercise</div>
-          <select
-            className="h-9 w-48 rounded-[var(--radius-pill)] border border-input bg-paper-3 px-2 text-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring"
+          <AppSelect
             value={exerciseId}
-            onChange={(e) => setExerciseId(e.target.value)}
-          >
-            <option value="all">All exercises</option>
-            {exerciseOptions.map((exercise) => (
-              <option key={exercise.id} value={exercise.id}>
-                {exercise.label}
-              </option>
-            ))}
-          </select>
+            onValueChange={setExerciseId}
+            triggerClassName="w-48"
+            options={[
+              { value: 'all', label: 'All exercises' },
+              ...exerciseOptions.map((exercise) => ({
+                value: exercise.id,
+                label: exercise.label,
+              })),
+            ]}
+          />
         </div>
       </div>
 

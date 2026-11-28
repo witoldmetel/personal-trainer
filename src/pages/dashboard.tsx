@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 import { ChartLine, History, LayoutList, Pencil, Upload } from 'lucide-react'
 import { CategoryBarChart } from '@/components/progress-charts'
 import {
-  changeLabel,
+  ChangeCell,
   ChartCard,
   describePoint,
   SummaryCard,
@@ -266,44 +266,46 @@ export function DashboardPage() {
                 : 'Log at least two sessions to see progress.'}
             </p>
           ) : (
-            <table className="ledger table-fixed">
-              <thead>
-                <tr className="border-b border-rule text-left">
-                  <th className="field-label w-[40%] px-4 py-2 font-medium">
-                    Exercise
-                  </th>
-                  <th className="field-label w-16 px-3 py-2 font-medium">First</th>
-                  <th className="field-label w-16 px-3 py-2 font-medium">Last</th>
-                  <th className="field-label w-28 px-3 py-2 font-medium">
-                    Change
-                  </th>
-                  <th className="field-label w-24 px-3 py-2 font-medium">Trend</th>
-                </tr>
-              </thead>
-              <tbody>
-                {topMovers.map((row) => (
-                  <tr key={row.exerciseId} className="border-t border-rule">
-                    <td className="min-w-0 px-4 py-2 align-middle font-medium">
-                      <span className="line-clamp-2" title={row.exerciseName}>
-                        {row.exerciseName}
-                      </span>
-                    </td>
-                    <td className="measured px-3 py-2 align-middle whitespace-nowrap text-muted-foreground">
-                      {describePoint(row.first, row.metric)}
-                    </td>
-                    <td className="measured px-3 py-2 align-middle whitespace-nowrap text-muted-foreground">
-                      {describePoint(row.last, row.metric)}
-                    </td>
-                    <td className="measured px-3 py-2 align-middle whitespace-nowrap">
-                      {changeLabel(row)}
-                    </td>
-                    <td className="px-3 py-2 align-middle">
-                      <TrendBadge trend={row.trend} />
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="ledger">
+                <thead>
+                  <tr className="border-b border-rule text-left">
+                    <th className="field-label px-4 py-2 font-medium">
+                      Exercise
+                    </th>
+                    <th className="field-label px-3 py-2 font-medium">First</th>
+                    <th className="field-label px-3 py-2 font-medium">Last</th>
+                    <th className="field-label px-3 py-2 font-medium">
+                      Change
+                    </th>
+                    <th className="field-label px-3 py-2 font-medium">Trend</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {topMovers.map((row) => (
+                    <tr key={row.exerciseId} className="border-t border-rule">
+                      <td className="min-w-0 px-4 py-2 align-middle font-medium">
+                        <span className="line-clamp-2" title={row.exerciseName}>
+                          {row.exerciseName}
+                        </span>
+                      </td>
+                      <td className="measured px-3 py-2 align-middle whitespace-nowrap text-muted-foreground">
+                        {describePoint(row.first, row.metric)}
+                      </td>
+                      <td className="measured px-3 py-2 align-middle whitespace-nowrap text-muted-foreground">
+                        {describePoint(row.last, row.metric)}
+                      </td>
+                      <td className="measured px-3 py-2 align-middle">
+                        <ChangeCell row={row} />
+                      </td>
+                      <td className="px-3 py-2 align-middle">
+                        <TrendBadge trend={row.trend} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
       </div>

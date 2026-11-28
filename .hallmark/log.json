@@ -1,6 +1,39 @@
 [
  {
   "mode": "redesign",
+  "depth": "restyle",
+  "scope": "app",
+  "theme": "Dusk",
+  "shape": "app screen",
+  "axes": "dark/grotesk-sans/cool",
+  "hero": "Stage",
+  "nav": "kept sidebar, six destinations, collapses under 60rem",
+  "footer": "mast",
+  "imagery": "none",
+  "photos": [],
+  "entry": "set-logger table as the ledger",
+  "fingerprint": "dusk-fog-glass-ledger",
+  "sections": [
+   "shell",
+   "today",
+   "dashboard",
+   "programs",
+   "history",
+   "charts",
+   "import",
+   "login",
+   "landing"
+  ],
+  "signature": "set-logger table",
+  "prompt": "single-user home gym workout log, fog at dusk, smoked glass",
+  "waived": [
+   "84"
+  ],
+  "dusk": "fog/periwinkle-apricot/glass",
+  "date": "2026-11-28"
+ },
+ {
+  "mode": "redesign",
   "depth": "full",
   "scope": "app",
   "theme": "Console",

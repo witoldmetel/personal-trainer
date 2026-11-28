@@ -1,6 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useForm } from '@tanstack/react-form'
-import { ArrowDown, ArrowUp, GripVertical, Pencil, Plus, Trash2 } from 'lucide-react'
+import {
+  ArrowDown,
+  ArrowUp,
+  Download,
+  GripVertical,
+  Pencil,
+  Plus,
+  Trash2,
+} from 'lucide-react'
 import { Reorder, useDragControls, useReducedMotion } from 'motion/react'
 import { toast } from 'sonner'
 import { FadeIn, MotionRow } from '@/components/motion-ui'
@@ -43,6 +51,10 @@ import {
   weekdayLabel,
   weekdayShort,
 } from '@/lib/schedule'
+import {
+  buildProgramExport,
+  downloadProgramExport,
+} from '@/lib/export-file'
 import { useStore } from '@/lib/store'
 import type { Exercise, ProgramDay, ProgramExercise } from '@/lib/types'
 import { cn } from '@/lib/utils'
@@ -84,6 +96,7 @@ export function ProgramsPage() {
     setActiveProgram,
     setProgramExerciseSameAs,
     sessions,
+    sessionSets,
     addDay,
     renameDay,
     setDayWeekday,
@@ -152,6 +165,40 @@ export function ProgramsPage() {
       <PageHeader
         title="Programs"
         subtitle="Your split days and the lifts in each, in order."
+        actions={
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={!programId}
+            onClick={() => {
+              const built = buildProgramExport(
+                {
+                  programs,
+                  programDays,
+                  exercises,
+                  programExercises,
+                  sessions,
+                  sessionSets,
+                },
+                programId,
+              )
+              if (!built || built.rows.length === 0) {
+                toast.error('Nothing to export', {
+                  description: 'Add a day and at least one lift first.',
+                })
+                return
+              }
+              downloadProgramExport(built)
+              toast.success('Spreadsheet downloaded', {
+                description: `${built.planCount} plan rows, ${built.historyCount} logged sets.`,
+              })
+            }}
+          >
+            <Download className="size-3.5" />
+            Export
+          </Button>
+        }
       />
 
       {programs.length === 0 ? (
@@ -850,7 +897,7 @@ function ExerciseRow({
           : {
               scale: 1.02,
               zIndex: 20,
-              boxShadow: '0 10px 28px oklch(0.2 0.02 160 / 0.14)',
+              boxShadow: 'var(--shadow-lift)',
             }
       }
       className="relative mb-0.5 flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-paper-2 px-2 py-2.5 text-sm hover:bg-paper-3"

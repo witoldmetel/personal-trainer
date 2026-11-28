@@ -28,6 +28,7 @@ export type MappedSet = {
   setNumber: number
   reps: number
   weightKg: number
+  usesWeight: boolean
 }
 
 export type ParsedSpreadsheet = {
@@ -58,13 +59,13 @@ export function planFromRows(rows: MappedSet[]): ProgramPlanDay[] {
     )
     if (existing) {
       existing.targetSets = Math.max(existing.targetSets, row.setNumber)
-      if (row.weightKg > 0) existing.usesWeight = true
+      if (row.usesWeight) existing.usesWeight = true
     } else {
       day.exercises.push({
         name: row.exerciseName,
         targetSets: row.setNumber,
         targetReps: row.reps,
-        usesWeight: row.weightKg > 0,
+        usesWeight: row.usesWeight,
       })
     }
   }
@@ -337,6 +338,7 @@ function parseAtjSheet(
         setNumber,
         reps,
         weightKg,
+        usesWeight: weightKg > 0,
       })
     }
   }
@@ -370,7 +372,7 @@ function mapTallRows(
   const iWt = index('Weight')
   const out: MappedSet[] = []
 
-  body.forEach((row, rowIndex) => {
+  body.forEach((row) => {
     const exerciseName = iEx >= 0 ? usableExerciseName(row[iEx]) : null
     const reps = iReps >= 0 ? parseWhole(row[iReps], 1, 100) : null
     const setNumber =
@@ -380,14 +382,17 @@ function mapTallRows(
     if (!exerciseName || reps == null || setNumber == null) return
     const date = iDate >= 0 ? parseDate(row[iDate]) : null
     const dayName = iDay >= 0 && cellText(row[iDay]) ? cellText(row[iDay]) : defaultDay
+    const weightRaw = iWt >= 0 ? cellText(row[iWt]) : ''
     const weightKg = iWt >= 0 ? parseNumber(row[iWt]) ?? 0 : 0
+    const dated = date != null
     out.push({
-      date: date ?? `1970-01-${String((rowIndex % 28) + 1).padStart(2, '0')}`,
+      date: date ?? '',
       dayName,
       exerciseName,
       setNumber,
       reps,
       weightKg,
+      usesWeight: dated ? weightKg > 0 : weightRaw === '' || weightKg > 0,
     })
   })
   return out

@@ -5,32 +5,32 @@ The locked system. Every Hallmark run reads this first and pages share it. Chang
 ## System
 - Genre: modern-minimal
 - Shape of the first page: app screen
-- Theme: Console (deal 2/3, seed single-user-home-gym-workout-b9a2·15f52096·2026-11-28·r0)
-- Axes: dark/grotesk-sans/chromatic-amber · posture: restrained
-- Dial: graphite. Amber is the person (current session, primary control). Cool is the instrument (charts, timestamps, measured figures).
+- Theme: Dusk (by request)
+- Axes: dark/grotesk-sans/cool · posture: committed
+- Dial: fog/periwinkle-apricot/glass. Periwinkle is the primary action. Apricot is the chart series; periwinkle is the trend line. Progress, regress and same stay green, red and yellow.
 
 ## Tokens
 `src/tokens.css` is the source of truth. The roles:
 ```css
 :root {
-  --color-paper: oklch(17% 0.008 250);  --color-paper-2: oklch(21% 0.009 250);  --color-paper-3: oklch(13.5% 0.007 250);
-  --color-ink: oklch(95% 0.005 250);  --color-ink-2: oklch(83% 0.008 250);  --color-muted: oklch(71% 0.01 250);  --color-rule: oklch(31% 0.01 250);
-  --color-accent: oklch(82% 0.15 80);  --color-accent-ink: oklch(18% 0.04 75);  --color-focus: oklch(82% 0.15 80);
-  --font-display: "Host Grotesk", ui-sans-serif, system-ui, sans-serif;  --font-body: var(--font-display);  --font-outlier: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
-  --radius-card: 10px;  --radius-pill: 6px;  --rule-hair: 1px;  --shadow-card: none;
+  --color-paper: oklch(17.5% 0.014 268);  --color-paper-2: oklch(21% 0.016 268);  --color-paper-3: oklch(25% 0.017 268);
+  --color-ink: oklch(96% 0.006 75);  --color-ink-2: oklch(85% 0.010 262);  --color-muted: oklch(70% 0.016 262);  --color-rule: oklch(30% 0.016 266);
+  --color-accent: oklch(77% 0.10 274);  --color-accent-ink: oklch(19% 0.035 274);  --color-focus: oklch(80% 0.10 274);
+  --font-display: "Wix Madefor Display", ui-sans-serif, system-ui, sans-serif;  --font-body: "Wix Madefor Text", ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 18px;  --radius-pill: 999px;  --rule-hair: 1px;  --shadow-card: 0 1px 0 oklch(100% 0 0 / 0.06) inset, 0 40px 80px -32px oklch(8% 0.02 268 / 0.7);
 }
 ```
 The spacing scale, the type scale, the easings and the durations are the scaffold's and live in `tokens.css`.
 
 ## Controls
-- Primary: amber fill, accent-ink · 6px · 36px (44px hit on coarse pointers)
-- Secondary: 1px rule-2 outline on paper-2 · same radius and height
+- Primary: periwinkle fill, accent-ink · pill · 36px (44px hit on coarse pointers)
+- Secondary: 1px rule outline on paper-2 · same radius and height
 
 ## Motion
 - Character: still; no reveal on load; values change over `--dur-short` when their source does. Under reduced motion everything ends at once.
 
 ## Variants
-- `/` landing (Workbench, Stage hero): same faces, accent and graphite. Display scale on `.landing` only, so the app screens stay dense. Product samples in `data-slot` are not live data.
+- `/` landing (Workbench, Stage hero): same faces, accent and slate. Display scale on `.landing` only, so the app screens stay dense. Product samples in `data-slot` are not live data.
 
 ## Exports
 `src/tokens.css` in this project. shadcn semantic tokens (`--background`, `--primary`, `--muted-foreground`) map onto Hallmark roles in `src/index.css`.

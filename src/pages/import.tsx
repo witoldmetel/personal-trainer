@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { Check, CloudUpload } from 'lucide-react'
+import { Check, CloudUpload, Download } from 'lucide-react'
 import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -13,6 +13,10 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import {
+  buildProgramExport,
+  downloadProgramExport,
+} from '@/lib/export-file'
+import {
   APP_FIELDS,
   parseUpload,
   remapTall,
@@ -23,7 +27,8 @@ import { activeProgram } from '@/lib/program'
 import { useStore } from '@/lib/store'
 
 export function ImportPage() {
-  const { importHistory, programs } = useStore()
+  const store = useStore()
+  const { importHistory, programs } = store
   const program = activeProgram(programs)
   const [step, setStep] = useState<1 | 2 | 3>(1)
   const [parsed, setParsed] = useState<ParsedSpreadsheet | null>(null)
@@ -61,8 +66,33 @@ export function ImportPage() {
         title="Import"
         subtitle={
           program
-            ? `Adds sessions to ${program.name}. Set the active program in Programs first.`
+            ? `Adds sessions to ${program.name}. Export writes the same tall columns.`
             : 'Bring in your spreadsheet history.'
+        }
+        actions={
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={!program}
+            onClick={() => {
+              if (!program) return
+              const built = buildProgramExport(store, program.id)
+              if (!built || built.rows.length === 0) {
+                toast.error('Nothing to export', {
+                  description: 'Add a day and at least one lift first.',
+                })
+                return
+              }
+              downloadProgramExport(built)
+              toast.success('Spreadsheet downloaded', {
+                description: `${built.planCount} plan rows, ${built.historyCount} logged sets.`,
+              })
+            }}
+          >
+            <Download className="size-3.5" />
+            Export
+          </Button>
         }
       />
 
@@ -107,8 +137,8 @@ export function ImportPage() {
               </span>
               <span className="text-xs text-muted-foreground">.xlsx / .csv</span>
               <span className="max-w-sm text-xs text-muted-foreground">
-                Works with a tall log (one row per set) or the Average To Jacked
-                Day 1 to 4 sheets.
+                Tall log (one row per set) or Average To Jacked Day 1 to 4
+                sheets. Export uses the tall columns; undated rows are the plan.
               </span>
               <Input
                 type="file"
@@ -240,9 +270,15 @@ export function ImportPage() {
                     ? parsed.planDays
                     : undefined,
                 )
-                toast.success('History imported', {
-                  description: `${result.sets} sets across ${result.sessions} sessions.`,
-                })
+                toast.success(
+                  result.sessions > 0 ? 'History imported' : 'Program updated',
+                  {
+                    description:
+                      result.sessions > 0
+                        ? `${result.sets} sets across ${result.sessions} sessions.`
+                        : 'Plan rows applied. Dated rows become sessions.',
+                  },
+                )
                 setStep(1)
                 setParsed(null)
               }}

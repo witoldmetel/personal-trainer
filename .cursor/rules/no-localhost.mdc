@@ -1,0 +1,19 @@
+---
+description: Never start localhost or a local dev server in agent mode
+alwaysApply: true
+---
+
+# No localhost in agent mode
+
+Never start, restart, or bind a local HTTP server from the terminal while in agent mode. That includes `vite`, `vite --host`, `pnpm dev`, `pnpm preview`, `next dev`, `python -m http.server`, and any command that listens on `localhost`, `127.0.0.1`, `0.0.0.0`, or a `--port`.
+
+Do not start a server "to verify the UI". If a server is already running, you may use it. If it is not, tell the user the command and continue without it.
+
+```bash
+# BAD
+./node_modules/.bin/vite --host 127.0.0.1 --port 5173
+pnpm dev
+
+# GOOD
+# Use an already-running server, or skip browser verification
+```

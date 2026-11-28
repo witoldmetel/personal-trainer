@@ -18,11 +18,25 @@ function repsChange(delta: number) {
   return `${sign}${Math.abs(delta)} reps`
 }
 
+export function changeAmount(row: ProgressRow) {
+  return row.metric === 'reps'
+    ? repsChange(row.deltaReps)
+    : formatSignedKg(row.deltaWeight)
+}
+
 export function changeLabel(row: ProgressRow) {
-  if (row.metric === 'reps') {
-    return `${repsChange(row.deltaReps)} (${formatPct(row.deltaPct)})`
-  }
-  return `${formatSignedKg(row.deltaWeight)} (${formatPct(row.deltaPct)})`
+  return `${changeAmount(row)} (${formatPct(row.deltaPct)})`
+}
+
+export function ChangeCell({ row }: { row: ProgressRow }) {
+  return (
+    <div className="leading-tight">
+      <div className="whitespace-nowrap">{changeAmount(row)}</div>
+      <div className="whitespace-nowrap text-muted-foreground">
+        ({formatPct(row.deltaPct)})
+      </div>
+    </div>
+  )
 }
 
 export function TrendBadge({ trend }: { trend: ProgressRow['trend'] }) {
@@ -36,14 +50,14 @@ export function TrendBadge({ trend }: { trend: ProgressRow['trend'] }) {
   }
   if (trend === 'regress') {
     return (
-      <Badge variant="destructive" className="gap-1">
+      <Badge variant="danger" className="gap-1">
         <TrendingDown className="size-3" />
         Regress
       </Badge>
     )
   }
   return (
-    <Badge variant="secondary" className="gap-1">
+    <Badge variant="warning" className="gap-1">
       <Minus className="size-3" />
       Same
     </Badge>
@@ -59,7 +73,7 @@ export function TrendCallout({ row }: { row: ProgressRow }) {
         'mb-6 flex items-center gap-3 border p-4',
         up && 'border-ok bg-ok-soft',
         down && 'border-bad bg-bad-soft',
-        !up && !down && 'border-rule bg-paper-2',
+        !up && !down && 'border-warn bg-warn-soft',
       )}
     >
       {up ? (
@@ -67,7 +81,7 @@ export function TrendCallout({ row }: { row: ProgressRow }) {
       ) : down ? (
         <TrendingDown className="size-5 text-bad" />
       ) : (
-        <Minus className="size-5 text-muted-foreground" />
+        <Minus className="size-5 text-warn" />
       )}
       <div>
         <p className="text-sm font-medium">{row.exerciseName}</p>

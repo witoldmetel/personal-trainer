@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useId, useMemo } from 'react'
 import {
   barY,
   createChartScene,
@@ -12,8 +12,8 @@ import { scaleLinear } from '@tanstack/charts/scales/linear'
 import { scaleUtc } from '@tanstack/charts/scales/time'
 import { dateIso, formatChartDate } from '@/lib/dates'
 
-const PRIMARY = 'oklch(77% 0.12 245)'
-const TREND = 'oklch(71% 0.01 250)'
+const PRIMARY = 'var(--chart-1)'
+const TREND = 'var(--chart-2)'
 const CHART_SIZE = { width: 720, height: 240 }
 
 type TimeRow = {
@@ -38,12 +38,21 @@ function ChartFrame({
   svg: string
   ariaLabel: string
 }) {
+  const fillId = `chart-fill-${useId().replace(/:/g, '')}`
+  const painted = svg
+    .replace(
+      /<svg([^>]*)>/,
+      `<svg$1><defs><linearGradient id="${fillId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--chart-1-hi)" /><stop offset="100%" stop-color="var(--chart-1)" /></linearGradient></defs>`,
+    )
+    .replaceAll('fill="var(--chart-1)"', `fill="url(#${fillId})"`)
+    .replaceAll('fill: var(--chart-1)', `fill: url(#${fillId})`)
+
   return (
     <div
       role="img"
       aria-label={ariaLabel}
-      className="h-60 w-full overflow-hidden [&_svg]:h-full [&_svg]:w-full"
-      dangerouslySetInnerHTML={{ __html: svg }}
+      className="chart-plot h-60 w-full overflow-hidden [&_svg]:h-full [&_svg]:w-full"
+      dangerouslySetInnerHTML={{ __html: painted }}
     />
   )
 }
@@ -65,7 +74,7 @@ export function TimeSeriesChart({
       x: 'date',
       y: 'value',
       stroke: PRIMARY,
-      strokeWidth: 2,
+      strokeWidth: 2.5,
       points: true,
     })
     const trend =
@@ -129,7 +138,7 @@ export function CategoryBarChart({
           x: 'label',
           y: 'value',
           fill: PRIMARY,
-          radius: 4,
+          radius: 8,
         }),
       ],
       scales: {

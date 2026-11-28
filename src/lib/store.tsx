@@ -128,6 +128,7 @@ type StoreApi = StoreState & {
       setNumber: number
       reps: number
       weightKg: number
+      usesWeight?: boolean
     }>,
     planDays?: ProgramPlanDay[],
   ) => { sessions: number; sets: number }
@@ -869,15 +870,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             const existing = day.exercises.find(
               (item) => item.name.toLowerCase() === name.toLowerCase(),
             )
+            const usesWeight = row.usesWeight ?? row.weightKg > 0
             if (existing) {
               existing.targetSets = Math.max(existing.targetSets, row.setNumber)
-              if (row.weightKg > 0) existing.usesWeight = true
+              if (usesWeight) existing.usesWeight = true
             } else {
               day.exercises.push({
                 name,
                 targetSets: row.setNumber,
                 targetReps: row.reps,
-                usesWeight: row.weightKg > 0,
+                usesWeight,
               })
             }
           }
@@ -925,6 +927,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         for (const row of rows) {
           const exerciseName = row.exerciseName.trim()
           if (!exerciseName) continue
+          if (!isIsoDate(row.date)) continue
           const setNumber = Math.round(row.setNumber)
           const reps = Math.round(row.reps)
           if (!Number.isInteger(setNumber) || setNumber < 1) continue
